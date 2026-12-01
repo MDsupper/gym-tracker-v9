@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FB Tracker v9">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0a0b0d">
+  <title>Treningovy_Tracker_FullBody-v9 | Matrix Edition</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0b0d'/%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='none' stroke='%23f59e0b' stroke-width='3'/%3E%3Cpath d='M12 24h6v16h-6zM46 24h6v16h-6zM20 18h5v28h-5zM39 18h5v28h-5zM25 29h14v6H25z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='32' fill='%230a0b0d'/%3E%3Crect x='8' y='8' width='164' height='164' rx='26' fill='none' stroke='%23f59e0b' stroke-width='6'/%3E%3Cpath d='M32 68h18v44H32zM130 68h18v44h-18zM54 50h14v80H54zM112 50h14v80h-14zM68 82h44v16H68z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --surface: #13161a;
+      --surface-2: #1a1e24;
+      --inset: #0c0e11;
+      --border: #2a3038;
+      --border-strong: #3e4652;
+      --text: #f3f4f6;
+      --text-dim: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #f59e0b;
+      --accent-dim: rgba(245, 158, 11, 0.14);
+      --accent-text: #0a0b0d;
+      --ok: #22c55e;
+      --ok-bg: #0e2416;
+      --ok-border: #1e6b3a;
+      --danger: #ef4444;
+      --danger-bg: #261113;
+      --danger-border: #7f1d1d;
+      --radius: 8px;
+      --radius-sm: 6px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --timer-height: 132px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.4;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      padding-bottom: calc(var(--timer-height) + env(safe-area-inset-bottom, 0px) + 28px);
+    }
+
+    .tabular, input, .timer-digits, .vol-value, .warmup-weight {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+      transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.06s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 10px;
+      min-height: 48px;
+      width: 100%;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 11, 13, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
+    }
+
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    .stats-and-gear {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .volume-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .vol-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      line-height: 1.1;
+    }
+
+    .vol-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .icon-btn {
+      min-width: 48px;
+      padding: 0;
+      font-size: 20px;
+    }
+
+    /* Workout Tabs A/B/C */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      flex-direction: column;
+      gap: 1px;
+      padding: 4px 6px;
+    }
+
+    .tab-btn .tab-main {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .tab-btn .tab-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .tab-btn.active .tab-sub {
+      color: #291a00;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .workout-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .workout-banner-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .workout-banner-meta {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    .progress-badge {
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Exercise Card */
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ex-card.all-done {
+      border-color: var(--ok-border);
+    }
+
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ex-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .ex-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-target {
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.35);
+      background: var(--accent-dim);
+    }
+
+    .badge-superset {
+      color: #fde68a;
+      border-color: #92400e;
+      background: #271a06;
+    }
+
+    .ex-notes {
+      font-size: 13px;
+      color: var(--text-dim);
+      background: var(--inset);
+      border-left: 3px solid var(--border-strong);
+      padding: 7px 10px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* Machine Setting + Estimated Weight Row */
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .meta-inputs.has-est {
+      grid-template-columns: 1fr 112px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .field-group input {
+      min-height: 48px;
+      padding: 8px 10px;
+    }
+
+    .est-input {
+      text-align: center;
+      font-weight: 800;
+      color: var(--accent) !important;
+    }
+
+    /* Warmup Section */
+    .warmup-box {
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .warmup-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .warmup-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px;
+    }
+
+    .warmup-btn {
+      min-height: 48px;
+      padding: 6px 10px;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .warmup-btn.done {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #dcfce7;
+    }
+
+    .warmup-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .warmup-top {
+      font-weight: 800;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .warmup-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .warmup-btn.done .warmup-sub {
+      color: #86efac;
+    }
+
+    .warmup-check {
+      font-size: 16px;
+      font-weight: 900;
+      width: 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .warmup-btn.done .warmup-check {
+      color: var(--ok);
+    }
+
+    /* Working Sets S1-S4 */
+    .sets-header {
+      display: grid;
+      grid-template-columns: 38px 1fr 1fr 56px;
+      gap: 8px;
+      padding: 0 2px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .sets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 1fr 56px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .set-tag {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-dim);
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .set-row.done .set-tag {
+      color: var(--ok);
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .set-input {
+      text-align: center;
+      font-weight: 700;
+      min-height: 48px;
+    }
+
+    .set-row.done .set-input {
+      border-color: var(--ok-border);
+    }
+
+    .check-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 0;
+      font-size: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-dim);
+    }
+
+    .check-btn.done {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #052e16;
+    }
+
+    /* Bottom Actions Section */
+    .actions-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .actions-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #fca5a5;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    /* Sticky Bottom Rest Timer */
+    .timer-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: #101317;
+      border-top: 2px solid var(--border-strong);
+      padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    .timer-dock.running {
+      border-top-color: var(--accent);
+    }
+
+    .timer-dock.warning {
+      border-top-color: var(--danger);
+      background: #1b1012;
+    }
+
+    .timer-dock.finished {
+      border-top-color: var(--ok);
+      background: #0d1f14;
+    }
+
+    .timer-progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .timer-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s linear;
+    }
+
+    .timer-dock.warning .timer-progress-bar {
+      background: var(--danger);
+    }
+
+    .timer-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timer-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-readout {
+      display: flex;
+      flex-direction: column;
+      min-width: 118px;
+    }
+
+    .timer-digits {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .timer-dock.running .timer-digits {
+      color: var(--accent);
+    }
+
+    .timer-dock.warning .timer-digits {
+      color: #f87171;
+    }
+
+    .timer-dock.finished .timer-digits {
+      color: var(--ok);
+    }
+
+    .timer-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+      margin-top: 2px;
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(56px, 1fr));
+      gap: 6px;
+      flex: 1;
+      max-width: 240px;
+    }
+
+    .timer-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-size: 14px;
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text-dim);
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--timer-height) + env(safe-area-inset-bottom, 0px) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #181c22;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+
+    .modal textarea {
+      font-family: var(--mono);
+      font-size: 13px;
+      min-height: 150px;
+      resize: vertical;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .wl-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .wl-dot.on {
+      background: var(--ok);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand-title">
+          <h1>FullBody v9 • Matrix</h1>
+          <span class="brand-sub" id="headerSubtitle">Streda – Heavy Base</span>
+        </div>
+        <div class="stats-and-gear">
+          <div class="volume-pill" aria-live="polite">
+            <span class="vol-label">Objem S1–S4</span>
+            <span class="vol-value" id="totalVolume">0 kg</span>
+          </div>
+          <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Nastavenia a JSON plán">⚙</button>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Výber tréningu">
+        <button type="button" class="tab-btn active" data-workout="A" role="tab" aria-selected="true">
+          <span class="tab-main">FB A</span>
+          <span class="tab-sub">Streda • R7</span>
+        </button>
+        <button type="button" class="tab-btn" data-workout="B" role="tab" aria-selected="false">
+          <span class="tab-main">FB B</span>
+          <span class="tab-sub">Sobota • R24</span>
+        </button>
+        <button type="button" class="tab-btn" data-workout="C" role="tab" aria-selected="false">
+          <span class="tab-main">FB C</span>
+          <span class="tab-sub">Nedeľa • R38</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="workout-banner" id="workoutBanner">
+      <div>
+        <div class="workout-banner-title" id="bannerTitle">Full Body A</div>
+        <div class="workout-banner-meta" id="bannerMeta">Cieľ prilepenia TSV: bunka R7 (11 cvikov)</div>
+      </div>
+      <div class="progress-badge" id="setsProgress">0 / 0 sérií</div>
+    </section>
+
+    <section id="exerciseList" aria-live="polite"></section>
+
+    <section class="actions-panel">
+      <div class="actions-title">
+        <span>Google Sheets v9 Export &amp; Správa</span>
+        <span id="pasteCellHint" style="font-family: var(--mono); color: var(--accent);">R7</span>
+      </div>
+      <div class="actions-grid">
+        <button type="button" class="btn-primary" id="copySetsBtn">
+          Kopírovať S1–S4 (TSV)
+        </button>
+        <button type="button" class="btn-secondary" id="copySettingsBtn">
+          Kopírovať Nastavenia strojov (TSV)
+        </button>
+        <button type="button" class="btn-danger" id="clearWorkoutBtn">
+          Nový tréning (Vymazať série)
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <aside class="timer-dock" id="timerDock" aria-label="Časovač prestávok">
+    <div class="timer-progress-track">
+      <div class="timer-progress-bar" id="timerProgressBar"></div>
+    </div>
+    <div class="timer-inner">
+      <div class="timer-main-row">
+        <div class="timer-readout">
+          <div class="timer-digits" id="timerDisplay">00:00</div>
+          <div class="timer-status" id="timerStatus">
+            <span class="wl-dot" id="wlDot"></span><span id="timerLabel">Pauza pripravená</span>
+          </div>
+        </div>
+        <div class="timer-controls">
+          <button type="button" id="timerMinusBtn">-15s</button>
+          <button type="button" id="timerPlusBtn">+15s</button>
+          <button type="button" id="timerResetBtn">Reset</button>
+        </div>
+      </div>
+      <div class="timer-presets">
+        <button type="button" class="preset-btn" data-sec="45">45s</button>
+        <button type="button" class="preset-btn" data-sec="60">60s</button>
+        <button type="button" class="preset-btn" data-sec="90">90s</button>
+        <button type="button" class="preset-btn" data-sec="120">120s</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Clipboard Fallback Modal -->
+  <div class="modal-backdrop" id="tsvModal" role="dialog" aria-modal="true" aria-labelledby="tsvModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="tsvModalTitle">Skopíruj TSV manuálne</h2>
+        <button type="button" class="icon-btn" id="closeTsvModalBtn" aria-label="Zavrieť">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="tsvModalDesc">Automatické kopírovanie nebolo povolené. Označený text nižšie skopíruj a prilep do Google Sheets.</div>
+        <textarea id="tsvFallbackArea" readonly></textarea>
+        <button type="button" class="btn-primary" id="selectTsvBtn">Označiť všetko</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & JSON Plan Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Nastavenia &amp; Plán JSON</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Zavrieť">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <span class="field-label">Desatinný oddeľovač pri TSV exporte</span>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" id="decDotBtn" data-dec=".">Bodka (72.5)</button>
+            <button type="button" class="seg-btn" id="decCommaBtn" data-dec=",">Čiarka (72,5)</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-secondary" id="testSoundBtn">Otestovať zvuk a vibráciu</button>
+
+        <div class="field-group">
+          <label class="field-label" for="planJsonArea">Plán tréningov (JSON pre Export / Import v10)</label>
+          <textarea id="planJsonArea" spellcheck="false"></textarea>
+        </div>
+
+        <div class="seg-group">
+          <button type="button" class="btn-secondary" id="exportPlanBtn">Kopírovať JSON</button>
+          <button type="button" class="btn-primary" id="importPlanBtn">Uložiť JSON plán</button>
+        </div>
+
+        <button type="button" class="btn-danger" id="resetPlanBtn">Obnoviť pôvodný plán v9</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * Pevne zakódovaný dátový model plánu v9 (editovateľný cez JSON Export/Import).
+       */
+      const DEFAULT_PLAN = {
+        version: "v9",
+        workouts: {
+          A: {
+            id: "A",
+            label: "Full Body A",
+            subtitle: "Streda – Heavy Base / Matrix",
+            targetCell: "R7",
+            exercises: [
+              {
+                id: "a1",
+                name: "1. Matrix Seated Leg Press",
+                mode: "ramping",
+                defaultSettings: "Sedadlo: [ ], Doraz: [ ]",
+                target: "3 × 8–10",
+                restSec: 120,
+                defaultEst: "140",
+                notes: "RPE 7.5 (Zalisovaný zadok, nohy na šírku ramien)"
+              },
+              {
+                id: "a2",
+                name: "2. Matrix Seated Leg Curl",
+                mode: "acc1",
+                defaultSettings: "Sedadlo: [ ], Zarážka: [ ], Čap: [ ]",
+                target: "3 × 8–10",
+                restSec: 90,
+                defaultEst: "50",
+                notes: "RPE 7.5 (Čap na osi kolena, pomalá 2s excentrika)"
+              },
+              {
+                id: "a3",
+                name: "3. Matrix Lat Pulldown (Široký/Neutrál)",
+                mode: "ramping",
+                defaultSettings: "Stehnová opierka: [ ], Uchop: [ ]",
+                target: "3 × 8–10",
+                restSec: 90,
+                defaultEst: "85",
+                notes: "RPE 7.5–8 (Hrudník hore, bez záklonu drieku)"
+              },
+              {
+                id: "a4",
+                name: "4. Chest-Supported Machine Row",
+                mode: "acc1",
+                defaultSettings: "Hrudná opierka: [ ], Sedadlo: [ ]",
+                target: "3 × 8–10",
+                restSec: 90,
+                defaultEst: "75",
+                notes: "RPE 7.5 (Hrudník na opierke, 1s kontrakcia)"
+              },
+              {
+                id: "a5",
+                name: "5. Matrix Converging Chest Press",
+                mode: "ramping",
+                defaultSettings: "Sedadlo: [ ]",
+                target: "3 × 8–10",
+                restSec: 90,
+                defaultEst: "70",
+                notes: "RPE 7.5 (Rukoväte v úrovni stredného hrudníka)"
+              },
+              {
+                id: "a6",
+                name: "6. Shoulder Press na stroji (v sede)",
+                mode: "acc1",
+                defaultSettings: "Sedadlo: [ ]",
+                target: "3 × 8–10",
+                restSec: 90,
+                defaultEst: "45",
+                notes: "RPE 7.5 (Opora chrbta, pevný neutrálny driek)"
+              },
+              {
+                id: "a7",
+                name: "7. Shoulder Lateral Raise Dual",
+                mode: "direct",
+                defaultSettings: "Výška kladky: [ ]",
+                target: "2 × 12–15",
+                restSec: 60,
+                defaultEst: "",
+                notes: "RPE 7.5–8 (Čistá izolácia stredného deltoidu)"
+              },
+              {
+                id: "a8a",
+                name: "8A. Biceps zdvih na kladke",
+                mode: "direct",
+                defaultSettings: "Spodná kladka / adaptér",
+                target: "2 × 10–12",
+                restSec: 0,
+                defaultEst: "",
+                notes: "Superséria s 8B (Lakte fixované pri tele)"
+              },
+              {
+                id: "a8b",
+                name: "8B. Triceps stláčanie kladky (Pushdown)",
+                mode: "direct",
+                defaultSettings: "Horná kladka / lano",
+                target: "2 × 10–12",
+                restSec: 60,
+                defaultEst: "",
+                notes: "Pauza až po 8B (Plná extenzia tricepsu)"
+              },
+              {
+                id: "a9a",
+                name: "9A. McGill Core: Bird-Dog",
+                mode: "direct",
+                defaultSettings: "Podložka / vlastná váha",
+                target: "2 × 6 op. (8s)",
+                restSec: 0,
+                defaultEst: "",
+                notes: "Superséria s 9B (360° brace, nízka päta, dýchať cez slamku)"
+              },
+              {
+                id: "a9b",
+                name: "9B. McGill Core: Side Plank",
+                mode: "direct",
+                defaultSettings: "Podložka / vlastná váha",
+                target: "2 × 20–30 s",
+                restSec: 60,
+                defaultEst: "",
+                notes: "Priamka telo-panva-päty, žiadne hyperextenzie!"
+              }
+            ]
+          },
+          B: {
+            id: "B",
+            label: "Full Body B",
+            subtitle: "Sobota – Upper & Quad Focus / Matrix",
+            targetCell: "R24",
+            exercises: [
+              {
+                id: "b1",
+                name: "1. Predkopávanie na stroji (Pre-exhaustion)",
+                mode: "acc2",
+                defaultSettings: "Sedadlo: [ ], Holenný valec: [ ]",
+                target: "3 × 12–15",
+                restSec: 60,
+                defaultEst: "",
+                notes: "RPE 7 (Predúnava kvadricepsov, šetrenie kĺbov)"
+              },
+              {
+                id: "b2",
+                name: "2. Matrix Seated Leg Press",
+                mode: "acc2",
+                defaultSettings: "Sedadlo: [ ], Doraz: [ ]",
+                target: "3 × 10–12",
+                restSec: 120,
+                defaultEst: "",
+                notes: "RPE 7.5–8 (Hlboký rozsah bez odlepenia panvy)"
+              },
+              {
+                id: "b3",
+                name: "3. Incline Dumbbell Press (Šikmá lavica)",
+                mode: "ramping",
+                defaultSettings: "Sklon lavice: 30° / dierka: [ ]",
+                target: "3 × 8–10",
+                restSec: 105,
+                defaultEst: "",
+                notes: "RPE 7.5 (Sklon 30°, neutrálny driek bez mostovania)"
+              },
+              {
+                id: "b4",
+                name: "4. Chest-Supported Row / Cable Row",
+                mode: "ramping",
+                defaultSettings: "Hrudná opierka: [ ], Sedadlo: [ ]",
+                target: "3 × 10",
+                restSec: 90,
+                defaultEst: "",
+                notes: "RPE 7.5 (Ťah lakťami k pásu, nulový strihový stres)"
+              },
+              {
+                id: "b5",
+                name: "5. Pec-Deck stroj (Chest Fly)",
+                mode: "direct",
+                defaultSettings: "Sedadlo: [ ], Ramená: [ ]",
+                target: "2 × 12–15",
+                restSec: 60,
+                defaultEst: "",
+                notes: "RPE 7.5 (Izolácia prsných svalov v natiahnutí)"
+              },
+              {
+                id: "b6",
+                name: "6. Shoulder Lateral Raise Dual",
+                mode: "direct",
+                defaultSettings: "Výška kladky: [ ]",
+                target: "3 × 12–15",
+                restSec: 60,
+                defaultEst: "",
+                notes: "RPE 8 (Pomalé 2s spúšťanie, bočné deltoidy)"
+              },
+              {
+                id: "b7",
+                name: "7. Biceps zdvihy v sede (šikmá lavica)",
+                mode: "direct",
+                defaultSettings: "Sklon lavice: [ ]",
+                target: "2 × 10–12",
+                restSec: 60,
+                defaultEst: "",
+                notes: "RPE 7.5 (Opora chrbta eliminuje cheating trupom)"
+              },
+              {
+                id: "b8",
+                name: "8. Triceps kladka s lanom",
+                mode: "direct",
+                defaultSettings: "Horná kladka",
+                target: "2 × 10–12",
+                restSec: 60,
+                defaultEst: "",
+                notes: "RPE 7.5 (Rozťahovanie lana na spodku dráhy)"
+              }
+            ]
+          },
+          C: {
+            id: "C",
+            label: "Full Body C",
+            subtitle: "Nedeľa – Posterior Chain & Core Stability / Matrix",
+            targetCell: "R38",
+            exercises: [
+              {
+                id: "c1",
+                name: "1. Matrix Seated Leg Curl",
+                mode: "ramping",
+                defaultSettings: "Sedadlo: [ ], Zarážka: [ ], Čap: [ ]",
+                target: "3 × 10–12",
+                restSec: 90,
+                defaultEst: "",
+                notes: "RPE 7.5–8 (Dôraz na hamstringy v natiahnutí, 2s excentrika)"
+              },
+              {
+                id: "c2",
+                name: "2. Matrix Converging Chest Press",
+                mode: "ramping",
+                defaultSettings: "Sedadlo: [ ]",
+                target: "3 × 8–10",
+                restSec: 90,
+                defaultEst: "",
+                notes: "RPE 7.5 (Šetrenie kĺbov po sobote, konvergentná dráha)"
+              },
+              {
+                id: "c3",
+                name: "3. Lat Pulldown (Neutrálny / Paralelný)",
+                mode: "ramping",
+                defaultSettings: "Stehnová opierka: [ ], Uchop: [ ]",
+                target: "3 × 10",
+                restSec: 90,
+                defaultEst: "",
+                notes: "RPE 7.5–8 (Nezávislé ramená Matrix, masívna kontrakcia)"
+              },
+              {
+                id: "c4",
+                name: "4. Facepulls na kladke s lanom",
+                mode: "direct",
+                defaultSettings: "Výška kladky: úroveň tváre",
+                target: "3 × 12–15",
+                restSec: 60,
+                defaultEst: "",
+                notes: "RPE 7.5 (Ťahať k čelu/očiam, zdravie rotátorov)"
+              },
+              {
+                id: "c5",
+                name: "5. Glute Bridge / Hip Thrust na stroji",
+                mode: "acc2",
+                defaultSettings: "Opierka: [ ], Pás / Valec: [ ]",
+                target: "2–3 × 12",
+                restSec: 90,
+                defaultEst: "",
+                notes: "RPE 7 (2s kontrakcia na vrchole, nulový strih na L4/L5)"
+              },
+              {
+                id: "c6",
+                name: "6. Biceps Hammer v sede s oporou",
+                mode: "direct",
+                defaultSettings: "Sklon lavice: [ ]",
+                target: "2 × 10–12",
+                restSec: 60,
+                defaultEst: "",
+                notes: "RPE 7.5 (Brachialis a predlaktie, lakte uzamknuté)"
+              },
+              {
+                id: "c7",
+                name: "7. Triceps nad hlavou s lanom na kladke",
+                mode: "direct",
+                defaultSettings: "Stredná/horná kladka",
+                target: "2 × 12",
+                restSec: 60,
+                defaultEst: "",
+                notes: "RPE 7.5 (Dlhá hlava tricepsu v natiahnutí, 360° brace)"
+              },
+              {
+                id: "c8",
+                name: "8. McGill Big 3 (Curl-Up + Side Plank + Bird-Dog)",
+                mode: "direct",
+                defaultSettings: "Podložka / vlastná váha",
+                target: "2 série",
+                restSec: 60,
+                defaultEst: "",
+                notes: "Neuromuskulárny reset chrbtice a lumbálna stabilita"
+              }
+            ]
+          }
+        }
+      };
+
+      const WARMUP_RULES = {
+        ramping: [
+          { code: "W1", pct: 0.50, reps: 10, restSec: 45 },
+          { code: "W2", pct: 0.70, reps: 5, restSec: 60 },
+          { code: "W3", pct: 0.85, reps: 2, restSec: 75 },
+          { code: "W4", pct: 0.95, reps: 1, restSec: 120 }
+        ],
+        acc1: [
+          { code: "W1", pct: 0.50, reps: 5, restSec: 45 }
+        ],
+        acc2: [
+          { code: "W1", pct: 0.50, reps: 8, restSec: 45 },
+          { code: "W2", pct: 0.70, reps: 4, restSec: 60 }
+        ],
+        direct: []
+      };
+
+      const STORAGE_PLAN_KEY = "tt_fb_v9_plan";
+      const STORAGE_STATE_KEY = "tt_fb_v9_state";
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function loadPlan() {
+        const raw = safeGetStorage(STORAGE_PLAN_KEY);
+        if (!raw) return clone(DEFAULT_PLAN);
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.workouts && parsed.workouts.A && parsed.workouts.B && parsed.workouts.C) {
+            return parsed;
+          }
+        } catch (err) {
+          /* fallback to default */
+        }
+        return clone(DEFAULT_PLAN);
+      }
+
+      function createEmptySets() {
+        return [
+          { w: "", r: "", done: false },
+          { w: "", r: "", done: false },
+          { w: "", r: "", done: false },
+          { w: "", r: "", done: false }
+        ];
+      }
+
+      function ensureExerciseState(stateObj, workoutId, ex) {
+        if (!stateObj.exercises[workoutId]) {
+          stateObj.exercises[workoutId] = {};
+        }
+        const existing = stateObj.exercises[workoutId][ex.id];
+        if (!existing) {
+          stateObj.exercises[workoutId][ex.id] = {
+            estWeight: ex.defaultEst || "",
+            machineSetting: ex.defaultSettings || "",
+            warmups: [],
+            sets: createEmptySets()
+          };
+        } else {
+          if (typeof existing.estWeight !== "string") existing.estWeight = ex.defaultEst || "";
+          if (typeof existing.machineSetting !== "string") existing.machineSetting = ex.defaultSettings || "";
+          if (!Array.isArray(existing.warmups)) existing.warmups = [];
+          if (!Array.isArray(existing.sets) || existing.sets.length !== 4) {
+            existing.sets = createEmptySets();
+          }
+        }
+        return stateObj.exercises[workoutId][ex.id];
+      }
+
+      function loadState(currentPlan) {
+        let base = {
+          activeWorkout: "A",
+          settings: { tsvDecimal: "." },
+          exercises: { A: {}, B: {}, C: {} }
+        };
+        const raw = safeGetStorage(STORAGE_STATE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (parsed.activeWorkout && currentPlan.workouts[parsed.activeWorkout]) {
+                base.activeWorkout = parsed.activeWorkout;
+              }
+              if (parsed.settings && (parsed.settings.tsvDecimal === "." || parsed.settings.tsvDecimal === ",")) {
+                base.settings.tsvDecimal = parsed.settings.tsvDecimal;
+              }
+              if (parsed.exercises && typeof parsed.exercises === "object") {
+                base.exercises = parsed.exercises;
+              }
+            }
+          } catch (err) {
+            /* ignore corrupted state */
+          }
+        }
+        ["A", "B", "C"].forEach(function (wid) {
+          const w = currentPlan.workouts[wid];
+          if (w && Array.isArray(w.exercises)) {
+            w.exercises.forEach(function (ex) {
+              ensureExerciseState(base, wid, ex);
+            });
+          }
+        });
+        return base;
+      }
+
+      let plan = loadPlan();
+      let appState = loadState(plan);
+
+      function saveState() {
+        safeSetStorage(STORAGE_STATE_KEY, JSON.stringify(appState));
+      }
+
+      function parseNum(val) {
+        if (val === null || val === undefined) return null;
+        const normalized = String(val).trim().replace(/,/g, ".");
+        if (!normalized) return null;
+        const num = Number(normalized);
+        return Number.isFinite(num) ? num : null;
+      }
+
+      function roundHalf(val) {
+        return Math.round(val * 2) / 2;
+      }
+
+      function formatWeight(num) {
+        if (num === null || !Number.isFinite(num)) return "—";
+        const rounded = roundHalf(num);
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(showToast._tid);
+        showToast._tid = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2600);
+      }
+
+      /* =========================================================
+       * Web Audio API + Vibration + Wake Lock + Drift-free Timer
+       * ========================================================= */
+      let audioCtx = null;
+      let wakeLockSentinel = null;
+
+      function unlockAudio() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) {
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+        } catch (err) {
+          /* ignore */
+        }
+      }
+
+      function playTone(freq, durationMs, delayMs, volume) {
+        try {
+          if (!audioCtx) unlockAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime + (delayMs || 0) / 1000;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.16, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + durationMs / 1000);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + durationMs / 1000 + 0.02);
+        } catch (err) {
+          /* ignore audio block */
+        }
+      }
+
+      function beepWarning10s() {
+        playTone(660, 130, 0, 0.14);
+      }
+
+      function beepFinished0s() {
+        playTone(880, 140, 0, 0.22);
+        playTone(880, 140, 210, 0.22);
+        playTone(1046, 260, 420, 0.26);
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate([200, 100, 200]);
+          }
+        } catch (err) {
+          /* ignore */
+        }
+      }
+
+      async function acquireWakeLock() {
+        try {
+          if ("wakeLock" in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            updateWakeLockIndicator(true);
+            wakeLockSentinel.addEventListener("release", function () {
+              wakeLockSentinel = null;
+              updateWakeLockIndicator(false);
+            });
+          }
+        } catch (err) {
+          wakeLockSentinel = null;
+          updateWakeLockIndicator(false);
+        }
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+          }
+        } catch (err) {
+          /* ignore */
+        } finally {
+          wakeLockSentinel = null;
+          updateWakeLockIndicator(false);
+        }
+      }
+
+      function updateWakeLockIndicator(active) {
+        const dot = document.getElementById("wlDot");
+        if (dot) {
+          dot.classList.toggle("on", Boolean(active));
+        }
+      }
+
+      const timer = {
+        running: false,
+        finished: false,
+        endTime: 0,
+        totalSec: 0,
+        warned10: false,
+        label: "Pauza pripravená",
+        intervalId: null
+      };
+
+      function formatClock(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return String(m).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
+      }
+
+      function updateTimerUI() {
+        const dock = document.getElementById("timerDock");
+        const display = document.getElementById("timerDisplay");
+        const labelEl = document.getElementById("timerLabel");
+        const bar = document.getElementById("timerProgressBar");
+
+        let remaining = 0;
+        if (timer.running) {
+          remaining = Math.max(0, (timer.endTime - Date.now()) / 1000);
+        }
+
+        display.textContent = formatClock(remaining);
+        labelEl.textContent = timer.label;
+
+        dock.classList.remove("running", "warning", "finished");
+        if (timer.running) {
+          if (remaining <= 10) {
+            dock.classList.add("warning");
+          } else {
+            dock.classList.add("running");
+          }
+          const pct = timer.totalSec > 0 ? Math.min(100, Math.max(0, (remaining / timer.totalSec) * 100)) : 0;
+          bar.style.transition = "width 0.2s linear";
+          bar.style.width = pct.toFixed(1) + "%";
+        } else if (timer.finished) {
+          dock.classList.add("finished");
+          bar.style.transition = "none";
+          bar.style.width = "0%";
+        } else {
+          bar.style.transition = "none";
+          bar.style.width = "0%";
+        }
+
+        document.querySelectorAll(".preset-btn").forEach(function (btn) {
+          const sec = Number(btn.getAttribute("data-sec"));
+          btn.classList.toggle("active", timer.running && timer.totalSec === sec);
+        });
+      }
+
+      function tickTimer() {
+        if (!timer.running) return;
+        const remainingMs = timer.endTime - Date.now();
+        const remainingSec = Math.ceil(remainingMs / 1000);
+
+        if (remainingSec <= 10 && remainingSec > 0 && !timer.warned10) {
+          timer.warned10 = true;
+          beepWarning10s();
+        }
+
+        if (remainingMs <= 0) {
+          timer.running = false;
+          timer.finished = true;
+          timer.label = "KONIEC PAUZY!";
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+          beepFinished0s();
+          releaseWakeLock();
+        }
+
+        updateTimerUI();
+      }
+
+      function startTimer(sec, sourceLabel) {
+        if (!sec || sec <= 0) return;
+        unlockAudio();
+        timer.running = true;
+        timer.finished = false;
+        timer.totalSec = sec;
+        timer.endTime = Date.now() + sec * 1000;
+        timer.warned10 = sec <= 10;
+        timer.label = sourceLabel || ("Pauza " + sec + " s");
+        if (timer.intervalId) clearInterval(timer.intervalId);
+        timer.intervalId = setInterval(tickTimer, 200);
+        acquireWakeLock();
+        updateTimerUI();
+      }
+
+      function adjustTimer(deltaSec) {
+        unlockAudio();
+        if (!timer.running) {
+          if (deltaSec > 0) {
+            startTimer(deltaSec, "Manuálne +" + deltaSec + "s");
+          }
+          return;
+        }
+        const newEnd = timer.endTime + deltaSec * 1000;
+        const remaining = (newEnd - Date.now()) / 1000;
+        if (remaining <= 0) {
+          stopTimer();
+          return;
+        }
+        timer.endTime = newEnd;
+        if (remaining > timer.totalSec) {
+          timer.totalSec = Math.ceil(remaining);
+        }
+        if (remaining > 10) {
+          timer.warned10 = false;
+        }
+        tickTimer();
+      }
+
+      function stopTimer() {
+        timer.running = false;
+        timer.finished = false;
+        timer.endTime = 0;
+        timer.totalSec = 0;
+        timer.warned10 = false;
+        timer.label = "Pauza pripravená";
+        if (timer.intervalId) {
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+        }
+        releaseWakeLock();
+        updateTimerUI();
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && timer.running) {
+          tickTimer();
+          if (timer.running) acquireWakeLock();
+        }
+      });
+
+      document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+
+      /* =========================================================
+       * Volume & Progress Calculation (ONLY Working Sets S1-S4)
+       * ========================================================= */
+      function computeWorkoutMetrics(workoutId) {
+        const workout = plan.workouts[workoutId];
+        let totalVolume = 0;
+        let doneSets = 0;
+        let totalSets = 0;
+
+        workout.exercises.forEach(function (ex) {
+          const exState = ensureExerciseState(appState, workoutId, ex);
+          exState.sets.forEach(function (s) {
+            totalSets += 1;
+            if (s.done) doneSets += 1;
+            const w = parseNum(s.w);
+            const r = parseNum(s.r);
+            if (w !== null && r !== null && w > 0 && r > 0) {
+              totalVolume += w * r;
+            }
+          });
+        });
+
+        return { totalVolume: totalVolume, doneSets: doneSets, totalSets: totalSets };
+      }
+
+      function updateMetricsUI() {
+        const metrics = computeWorkoutMetrics(appState.activeWorkout);
+        const volEl = document.getElementById("totalVolume");
+        const progEl = document.getElementById("setsProgress");
+
+        const formattedVol = Number.isInteger(metrics.totalVolume)
+          ? metrics.totalVolume.toLocaleString("sk-SK")
+          : (Math.round(metrics.totalVolume * 10) / 10).toLocaleString("sk-SK");
+
+        volEl.textContent = formattedVol + " kg";
+        progEl.textContent = metrics.doneSets + " / " + metrics.totalSets + " sérií";
+      }
+
+      /* =========================================================
+       * Rendering
+       * ========================================================= */
+      function renderWarmupHTML(ex, exState) {
+        const rules = WARMUP_RULES[ex.mode] || [];
+        if (rules.length === 0) return "";
+
+        const est = parseNum(exState.estWeight);
+        const itemsHtml = rules.map(function (rule, idx) {
+          const calcWeight = est !== null && est > 0 ? formatWeight(est * rule.pct) + " kg" : "—";
+          const isDone = Boolean(exState.warmups[idx]);
+          return (
+            '<button type="button" class="warmup-btn' + (isDone ? " done" : "") + '"' +
+            ' data-action="toggle-warmup" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '"' +
+            ' data-rest="' + rule.restSec + '">' +
+              '<span class="warmup-info">' +
+                '<span class="warmup-top">' + rule.code + ' • <span class="warmup-weight">' + calcWeight + '</span></span>' +
+                '<span class="warmup-sub">' + Math.round(rule.pct * 100) + '% × ' + rule.reps + ' op. • ' + rule.restSec + 's</span>' +
+              '</span>' +
+              '<span class="warmup-check">' + (isDone ? "✓" : "○") + '</span>' +
+            '</button>'
+          );
+        }).join("");
+
+        return (
+          '<div class="warmup-box" data-warmup-for="' + escapeHtml(ex.id) + '">' +
+            '<div class="warmup-title">' +
+              '<span>Rozcvička (' + escapeHtml(ex.mode.toUpperCase()) + ')</span>' +
+              '<span>Odhad: ' + (est !== null && est > 0 ? formatWeight(est) + ' kg' : 'nezadaný') + '</span>' +
+            '</div>' +
+            '<div class="warmup-list">' + itemsHtml + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderWorkout() {
+        const wid = appState.activeWorkout;
+        const workout = plan.workouts[wid];
+
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          const active = btn.getAttribute("data-workout") === wid;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        document.getElementById("headerSubtitle").textContent = workout.subtitle;
+        document.getElementById("bannerTitle").textContent = workout.label;
+        document.getElementById("bannerMeta").textContent =
+          "Prilepenie TSV: bunka " + workout.targetCell + " (" + workout.exercises.length + " cvikov)";
+        document.getElementById("pasteCellHint").textContent = "Cieľ: " + workout.targetCell;
+
+        const listEl = document.getElementById("exerciseList");
+        listEl.innerHTML = workout.exercises.map(function (ex) {
+          const exState = ensureExerciseState(appState, wid, ex);
+          const hasWarmup = (WARMUP_RULES[ex.mode] || []).length > 0;
+          const allDone = exState.sets.every(function (s) { return s.done; });
+
+          const restBadge = ex.restSec === 0
+            ? '<span class="badge badge-superset">Superséria • 0 s</span>'
+            : '<span class="badge">Pauza ' + ex.restSec + ' s</span>';
+
+          const estInputHtml = hasWarmup
+            ? '<div class="field-group">' +
+                '<label class="field-label" for="est-' + escapeHtml(ex.id) + '">Odhad (kg)</label>' +
+                '<input id="est-' + escapeHtml(ex.id) + '" class="est-input" type="text" inputmode="decimal"' +
+                ' data-field="estWeight" data-ex="' + escapeHtml(ex.id) + '"' +
+                ' value="' + escapeHtml(exState.estWeight) + '" placeholder="kg">' +
+              '</div>'
+            : "";
+
+          const setsHtml = exState.sets.map(function (s, idx) {
+            return (
+              '<div class="set-row' + (s.done ? " done" : "") + '" data-set-row="' + escapeHtml(ex.id) + '-' + idx + '">' +
+                '<div class="set-tag">S' + (idx + 1) + '</div>' +
+                '<input class="set-input" type="text" inputmode="decimal" aria-label="S' + (idx + 1) + ' Váha"' +
+                ' data-field="setW" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '"' +
+                ' value="' + escapeHtml(s.w) + '" placeholder="kg">' +
+                '<input class="set-input" type="text" inputmode="numeric" aria-label="S' + (idx + 1) + ' Opakovania"' +
+                ' data-field="setR" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '"' +
+                ' value="' + escapeHtml(s.r) + '" placeholder="op.">' +
+                '<button type="button" class="check-btn' + (s.done ? " done" : "") + '"' +
+                ' data-action="toggle-set" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '"' +
+                ' aria-label="Dokončiť sériu S' + (idx + 1) + '">✓</button>' +
+              '</div>'
+            );
+          }).join("");
+
+          return (
+            '<article class="ex-card' + (allDone ? " all-done" : "") + '" data-card="' + escapeHtml(ex.id) + '">' +
+              '<div class="ex-header">' +
+                '<div>' +
+                  '<h2 class="ex-title">' + escapeHtml(ex.name) + '</h2>' +
+                  '<div class="ex-badges">' +
+                    '<span class="badge badge-target">Cieľ: ' + escapeHtml(ex.target) + '</span>' +
+                    restBadge +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              (ex.notes ? '<div class="ex-notes">' + escapeHtml(ex.notes) + '</div>' : '') +
+              '<div class="meta-inputs' + (hasWarmup ? " has-est" : "") + '">' +
+                '<div class="field-group">' +
+                  '<label class="field-label" for="mach-' + escapeHtml(ex.id) + '">Nastavenie Matrix stroja</label>' +
+                  '<input id="mach-' + escapeHtml(ex.id) + '" type="text"' +
+                  ' data-field="machineSetting" data-ex="' + escapeHtml(ex.id) + '"' +
+                  ' value="' + escapeHtml(exState.machineSetting) + '" placeholder="Nastavenie stroja...">' +
+                '</div>' +
+                estInputHtml +
+              '</div>' +
+              renderWarmupHTML(ex, exState) +
+              '<div class="sets-header">' +
+                '<span>Séria</span><span>Váha (kg)</span><span>Opak.</span><span>Hotovo</span>' +
+              '</div>' +
+              '<div class="sets-list">' + setsHtml + '</div>' +
+            '</article>'
+          );
+        }).join("");
+
+        updateMetricsUI();
+      }
+
+      /* =========================================================
+       * Event Handling
+       * ========================================================= */
+      document.querySelector(".tabs").addEventListener("click", function (e) {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        const wid = btn.getAttribute("data-workout");
+        if (wid && plan.workouts[wid] && wid !== appState.activeWorkout) {
+          appState.activeWorkout = wid;
+          saveState();
+          renderWorkout();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      const listEl = document.getElementById("exerciseList");
+
+      listEl.addEventListener("input", function (e) {
+        const el = e.target;
+        const field = el.getAttribute("data-field");
+        const exId = el.getAttribute("data-ex");
+        if (!field || !exId) return;
+
+        const wid = appState.activeWorkout;
+        const ex = plan.workouts[wid].exercises.find(function (item) { return item.id === exId; });
+        if (!ex) return;
+        const exState = ensureExerciseState(appState, wid, ex);
+
+        if (field === "machineSetting") {
+          exState.machineSetting = el.value;
+          saveState();
+        } else if (field === "estWeight") {
+          exState.estWeight = el.value;
+          saveState();
+          const warmupContainer = listEl.querySelector('[data-warmup-for="' + exId + '"]');
+          if (warmupContainer) {
+            warmupContainer.outerHTML = renderWarmupHTML(ex, exState);
+          }
+        } else if (field === "setW") {
+          const idx = Number(el.getAttribute("data-idx"));
+          exState.sets[idx].w = el.value;
+          saveState();
+          updateMetricsUI();
+        } else if (field === "setR") {
+          const idx = Number(el.getAttribute("data-idx"));
+          exState.sets[idx].r = el.value;
+          saveState();
+          updateMetricsUI();
+        }
+      });
+
+      listEl.addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+
+        const action = btn.getAttribute("data-action");
+        const exId = btn.getAttribute("data-ex");
+        const idx = Number(btn.getAttribute("data-idx"));
+        const wid = appState.activeWorkout;
+        const ex = plan.workouts[wid].exercises.find(function (item) { return item.id === exId; });
+        if (!ex) return;
+        const exState = ensureExerciseState(appState, wid, ex);
+
+        if (action === "toggle-warmup") {
+          const nextDone = !exState.warmups[idx];
+          exState.warmups[idx] = nextDone;
+          saveState();
+          btn.classList.toggle("done", nextDone);
+          const checkEl = btn.querySelector(".warmup-check");
+          if (checkEl) checkEl.textContent = nextDone ? "✓" : "○";
+
+          if (nextDone) {
+            const restSec = Number(btn.getAttribute("data-rest"));
+            const rules = WARMUP_RULES[ex.mode] || [];
+            const code = rules[idx] ? rules[idx].code : "W";
+            startTimer(restSec, code + " • " + ex.name);
+          }
+        } else if (action === "toggle-set") {
+          const setObj = exState.sets[idx];
+          const nextDone = !setObj.done;
+          setObj.done = nextDone;
+          saveState();
+
+          const row = btn.closest(".set-row");
+          if (row) row.classList.toggle("done", nextDone);
+          btn.classList.toggle("done", nextDone);
+
+          const card = btn.closest(".ex-card");
+          if (card) {
+            const allDone = exState.sets.every(function (s) { return s.done; });
+            card.classList.toggle("all-done", allDone);
+          }
+
+          updateMetricsUI();
+
+          if (nextDone) {
+            if (ex.restSec > 0) {
+              startTimer(ex.restSec, "S" + (idx + 1) + " • " + ex.name);
+            } else {
+              showToast("Superséria (0 s pauza) → pokračuj na ďalší cvik!");
+            }
+          }
+        }
+      });
+
+      /* Timer Controls */
+      document.getElementById("timerMinusBtn").addEventListener("click", function () { adjustTimer(-15); });
+      document.getElementById("timerPlusBtn").addEventListener("click", function () { adjustTimer(15); });
+      document.getElementById("timerResetBtn").addEventListener("click", function () { stopTimer(); });
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const sec = Number(btn.getAttribute("data-sec"));
+          startTimer(sec, "Preset " + sec + " s");
+        });
+      });
+
+      /* =========================================================
+       * TSV Export & Clipboard with Fallback Modal
+       * ========================================================= */
+      function sanitizeTsvCell(str) {
+        return String(str || "").replace(/[\t\r\n]+/g, " ").trim();
+      }
+
+      function formatTsvNumber(raw) {
+        const cleaned = sanitizeTsvCell(raw);
+        if (!cleaned) return "";
+        if (appState.settings.tsvDecimal === ",") {
+          return cleaned.replace(/\./g, ",");
+        }
+        return cleaned.replace(/,/g, ".");
+      }
+
+      function buildSetsTSV(workoutId) {
+        const workout = plan.workouts[workoutId];
+        return workout.exercises.map(function (ex) {
+          const exState = ensureExerciseState(appState, workoutId, ex);
+          const cols = [];
+          for (let i = 0; i < 4; i++) {
+            const s = exState.sets[i] || { w: "", r: "" };
+            cols.push(formatTsvNumber(s.w));
+            cols.push(formatTsvNumber(s.r));
+          }
+          return cols.join("\t");
+        }).join("\n");
+      }
+
+      function buildSettingsTSV(workoutId) {
+        const workout = plan.workouts[workoutId];
+        return workout.exercises.map(function (ex) {
+          const exState = ensureExerciseState(appState, workoutId, ex);
+          return sanitizeTsvCell(exState.machineSetting);
+        }).join("\n");
+      }
+
+      function openFallbackModal(title, desc, content) {
+        document.getElementById("tsvModalTitle").textContent = title;
+        document.getElementById("tsvModalDesc").textContent = desc;
+        const area = document.getElementById("tsvFallbackArea");
+        area.value = content;
+        document.getElementById("tsvModal").classList.add("open");
+        setTimeout(function () {
+          area.focus();
+          area.select();
+        }, 50);
+      }
+
+      async function copyTextWithFallback(text, successMsg, modalTitle, modalDesc) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg);
+            return;
+          }
+          throw new Error("Clipboard API unavailable");
+        } catch (err) {
+          openFallbackModal(modalTitle, modalDesc, text);
+        }
+      }
+
+      document.getElementById("copySetsBtn").addEventListener("click", function () {
+        const wid = appState.activeWorkout;
+        const workout = plan.workouts[wid];
+        const tsv = buildSetsTSV(wid);
+        copyTextWithFallback(
+          tsv,
+          "Skopírované (" + workout.exercises.length + " riadkov) → prilep do bunky " + workout.targetCell,
+          "Kopírovať S1–S4 (TSV)",
+          "Prilep tento blok do bunky " + workout.targetCell + " v hárku v9:"
+        );
+      });
+
+      document.getElementById("copySettingsBtn").addEventListener("click", function () {
+        const wid = appState.activeWorkout;
+        const workout = plan.workouts[wid];
+        const tsv = buildSettingsTSV(wid);
+        copyTextWithFallback(
+          tsv,
+          "Nastavenia strojov skopírované (" + workout.exercises.length + " riadkov pre stĺpec B)",
+          "Kopírovať Nastavenia strojov (TSV)",
+          "Prilep do stĺpca B v aktuálnom bloku:"
+        );
+      });
+
+      document.getElementById("clearWorkoutBtn").addEventListener("click", function () {
+        const wid = appState.activeWorkout;
+        const workout = plan.workouts[wid];
+        if (!window.confirm("Vymazať všetky série S1–S4 a odškrtnutia pre " + workout.label + "?\n(Odhad váhy aj nastavenia strojov zostanú zachované.)")) {
+          return;
+        }
+        workout.exercises.forEach(function (ex) {
+          const exState = ensureExerciseState(appState, wid, ex);
+          exState.warmups = [];
+          exState.sets = createEmptySets();
+        });
+        saveState();
+        renderWorkout();
+        showToast("Série pre " + workout.label + " vyčistené");
+      });
+
+      document.getElementById("closeTsvModalBtn").addEventListener("click", function () {
+        document.getElementById("tsvModal").classList.remove("open");
+      });
+
+      document.getElementById("selectTsvBtn").addEventListener("click", function () {
+        const area = document.getElementById("tsvFallbackArea");
+        area.focus();
+        area.select();
+        try {
+          document.execCommand("copy");
+          showToast("Označené a skopírované");
+        } catch (err) {
+          showToast("Text označený — použi Kopírovať");
+        }
+      });
+
+      /* =========================================================
+       * Settings & JSON Plan Import / Export (v10 ready)
+       * ========================================================= */
+      function syncSettingsModal() {
+        const dec = appState.settings.tsvDecimal;
+        document.getElementById("decDotBtn").classList.toggle("active", dec === ".");
+        document.getElementById("decCommaBtn").classList.toggle("active", dec === ",");
+        document.getElementById("planJsonArea").value = JSON.stringify(plan, null, 2);
+      }
+
+      document.getElementById("openSettingsBtn").addEventListener("click", function () {
+        syncSettingsModal();
+        document.getElementById("settingsModal").classList.add("open");
+      });
+
+      document.getElementById("closeSettingsBtn").addEventListener("click", function () {
+        document.getElementById("settingsModal").classList.remove("open");
+      });
+
+      document.getElementById("decDotBtn").addEventListener("click", function () {
+        appState.settings.tsvDecimal = ".";
+        saveState();
+        syncSettingsModal();
+        showToast("TSV oddeľovač: bodka (72.5)");
+      });
+
+      document.getElementById("decCommaBtn").addEventListener("click", function () {
+        appState.settings.tsvDecimal = ",";
+        saveState();
+        syncSettingsModal();
+        showToast("TSV oddeľovač: čiarka (72,5)");
+      });
+
+      document.getElementById("testSoundBtn").addEventListener("click", function () {
+        unlockAudio();
+        beepFinished0s();
+        showToast("Test zvuku a vibrácie odoslaný");
+      });
+
+      document.getElementById("exportPlanBtn").addEventListener("click", function () {
+        const jsonText = JSON.stringify(plan, null, 2);
+        copyTextWithFallback(
+          jsonText,
+          "JSON plán skopírovaný do schránky",
+          "Export JSON plánu",
+          "Skopíruj tento JSON pre zálohu alebo úpravu na v10:"
+        );
+      });
+
+      document.getElementById("importPlanBtn").addEventListener("click", function () {
+        const raw = document.getElementById("planJsonArea").value.trim();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.workouts || !parsed.workouts.A || !parsed.workouts.B || !parsed.workouts.C) {
+            throw new Error("Chýba objekt workouts (A, B, C)");
+          }
+          ["A", "B", "C"].forEach(function (wid) {
+            if (!Array.isArray(parsed.workouts[wid].exercises)) {
+              throw new Error("Chýba pole exercises pre " + wid);
+            }
+          });
+          plan = parsed;
+          safeSetStorage(STORAGE_PLAN_KEY, JSON.stringify(plan));
+          ["A", "B", "C"].forEach(function (wid) {
+            plan.workouts[wid].exercises.forEach(function (ex) {
+              ensureExerciseState(appState, wid, ex);
+            });
+          });
+          saveState();
+          renderWorkout();
+          document.getElementById("settingsModal").classList.remove("open");
+          showToast("Nový JSON plán uložený (" + (plan.version || "custom") + ")");
+        } catch (err) {
+          window.alert("Neplatný JSON plán: " + err.message);
+        }
+      });
+
+      document.getElementById("resetPlanBtn").addEventListener("click", function () {
+        if (!window.confirm("Obnoviť pôvodný plán Treningovy_Tracker_FullBody-v9?")) return;
+        plan = clone(DEFAULT_PLAN);
+        try {
+          window.localStorage.removeItem(STORAGE_PLAN_KEY);
+        } catch (err) {
+          /* ignore */
+        }
+        ["A", "B", "C"].forEach(function (wid) {
+          plan.workouts[wid].exercises.forEach(function (ex) {
+            ensureExerciseState(appState, wid, ex);
+          });
+        });
+        saveState();
+        syncSettingsModal();
+        renderWorkout();
+        showToast("Obnovený pôvodný plán v9");
+      });
+
+      [document.getElementById("tsvModal"), document.getElementById("settingsModal")].forEach(function (backdrop) {
+        backdrop.addEventListener("click", function (e) {
+          if (e.target === backdrop) {
+            backdrop.classList.remove("open");
+          }
+        });
+      });
+
+      /* Initial Render */
+      renderWorkout();
+      updateTimerUI();
+    })();
+  </script>
+</body>
+</html>
