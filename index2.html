@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="tactile-precision-v10">
+  <title>Tréningový Denník v10 — Matrix &amp; gym80</title>
+  <meta name="theme-color" content="#0B6E75">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#F5F7F8',
+            'on-canvas': '#0F172A',
+            'surface': '#FFFFFF',
+            'on-surface': '#0F172A',
+            'surface-well': '#EBF0F2',
+            'on-surface-well': '#0F172A',
+            'primary': '#0B6E75',
+            'on-primary': '#FFFFFF',
+            'primary-hover': '#085258',
+            'on-primary-hover': '#FFFFFF',
+            'primary-tint': '#E6F2F3',
+            'on-primary-tint': '#0B6E75',
+            'text-primary': '#0F172A',
+            'text-secondary': '#475569',
+            'alert-spine': '#B45309',
+            'on-alert-spine': '#FFFFFF',
+            'alert-spine-tint': '#FEF3C7',
+            'on-alert-spine-tint': '#B45309',
+            'destructive': '#DC2626',
+            'on-destructive': '#FFFFFF',
+            'outline': '#CBD5E1',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'full': '999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'section': '32px',
+            'page-margin': '16px',
+          },
+          fontFamily: {
+            'kpi': ['"Inter"', 'sans-serif'],
+            'headline': ['"Inter"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'kpi-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.03em', fontWeight: '800' }],
+            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.02em', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '700' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+            'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '700' }],
+            'micro-label': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '700' }],
+          },
+          transitionDuration: {
+            'state-change': '100ms',
+            'surface-enter': '180ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .saved-badge {
+      opacity: 0;
+      transition: opacity 220ms ease-out;
+    }
+    .saved-badge.is-visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-canvas">
+
+    <!-- Horná lišta (Desktop: tabulátory + akcie | Mobil: Deň + Menu) -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline">
+      <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl py-gutter-sm lg:py-gutter-md flex items-center justify-between gap-gutter-sm lg:gap-gutter-lg">
+        <!-- Ľavá strana -->
+        <div class="flex items-center gap-gutter-sm lg:gap-gutter-lg min-w-0">
+          <!-- Mobilný prepínač dňa (otvára menu/drawer) -->
+          <button id="daySelectorBtn" type="button" onclick="openMobileMenu()" aria-expanded="false"
+            class="lg:hidden inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md py-1 rounded bg-primary-tint text-on-primary-tint border border-outline/60 font-label text-label-lg shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
+            <span id="currentDayLabel" class="truncate">Full Body A</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+          </button>
+
+          <!-- Desktop značka -->
+          <div class="hidden lg:flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-[22px]" aria-hidden="true">precision_manufacturing</span>
+            <span class="font-title text-title-md text-text-primary">Tréningový Denník v10</span>
+          </div>
+
+          <!-- Desktop prepínač dní -->
+          <nav aria-label="Výber tréningového dňa" class="hidden lg:flex items-center gap-gutter-xs bg-surface-well p-1 rounded border border-outline">
+            <button type="button" id="tab-A" onclick="selectDay('A')"
+              class="desktop-day-tab min-h-[36px] px-gutter-md py-1 rounded bg-primary-tint text-on-primary-tint font-label text-body-sm font-bold">
+              Full Body A
+            </button>
+            <button type="button" id="tab-B" onclick="selectDay('B')"
+              class="desktop-day-tab min-h-[36px] px-gutter-md py-1 rounded text-text-secondary hover:text-text-primary font-label text-body-sm">
+              Full Body B
+            </button>
+            <button type="button" id="tab-C" onclick="selectDay('C')"
+              class="desktop-day-tab min-h-[36px] px-gutter-md py-1 rounded text-text-secondary hover:text-text-primary font-label text-body-sm">
+              Full Body C
+            </button>
+          </nav>
+
+          <span id="mobileHeaderSetsBadge" class="lg:hidden font-label text-micro-label uppercase text-text-secondary tabular-nums truncate">
+            0 SÉRIÍ
+          </span>
+        </div>
+
+        <!-- Pravá strana -->
+        <div class="flex items-center gap-gutter-xs lg:gap-gutter-md shrink-0">
+          <span role="status" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-alert-spine-tint text-on-alert-spine-tint">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">shield</span>
+            <span class="font-label text-micro-label uppercase tabular-nums">SPINE GUARD · STROP RPE 7.5</span>
+          </span>
+
+          <button type="button" id="btn-copy-tsv" onclick="copySheetsTsv(this)"
+            class="inline-flex items-center gap-1.5 min-h-[40px] px-gutter-md py-1.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-body-sm font-bold">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+            <span>TSV</span>
+          </button>
+
+          <button type="button" onclick="exportDayCsv()"
+            class="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-gutter-md py-1.5 rounded bg-surface text-primary border border-primary hover:bg-primary-tint font-label text-body-sm font-bold">
+            <span>CSV</span>
+          </button>
+
+          <button type="button" id="btn-reset-day" onclick="resetCurrentDay(this)"
+            class="hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-gutter-md py-1.5 rounded bg-surface text-destructive border border-outline hover:bg-surface-well font-label text-label-lg">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+            <span>Resetovať deň</span>
+          </button>
+
+          <button id="menuBtn" type="button" onclick="openMobileMenu()" aria-label="Otvoriť menu dňa"
+            class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface text-on-surface border border-outline hover:bg-surface-well">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hlavný responzívny grid: na mobile 1 stĺpec, na desktope 12 stĺpcov (8 ľavý / 4 pravý sticky) -->
+    <div class="flex-1 max-w-[1280px] w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg lg:py-gutter-xl pb-36 lg:pb-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
+
+      <!-- Ľavý stĺpec (8 z 12 na desktope): McGill, Cvikové karty, SOP & Report -->
+      <main class="lg:col-span-8 flex flex-col gap-gutter-lg min-w-0">
+
+        <!-- Nadpis dňa -->
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h1 id="day-heading" class="font-headline text-headline-md text-text-primary">Streda: Full Body A — Heavy Base (Matrix)</h1>
+            <p id="day-subheading" class="font-body text-body-sm text-text-secondary mt-0.5">11 cvikov · Pracovné série S1–S4 · Strop RPE 7.0–7.5</p>
+          </div>
+          <span class="font-label text-micro-label uppercase text-text-secondary tabular-nums">ŠTVRTOK · 3. DECEMBER</span>
+        </div>
+
+        <!-- Mobilná kompaktná KPI mriežka (viditeľná pod lg) -->
+        <section aria-label="Telemetria dňa (mobil)" class="grid grid-cols-2 gap-gutter-md lg:hidden">
+          <div class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col gap-1">
+            <span class="font-label text-micro-label uppercase text-text-secondary">CELKOVÝ OBJEM</span>
+            <span id="mobileVolumeKpi" class="font-kpi text-kpi-lg text-text-primary tabular-nums">0 <span class="text-body-sm font-label text-text-secondary">kg</span></span>
+          </div>
+          <div class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col gap-1">
+            <span class="font-label text-micro-label uppercase text-text-secondary">REŽIM · STROP RPE</span>
+            <div class="flex items-baseline justify-between gap-1">
+              <span id="mobileModeKpi" class="font-headline text-headline-md text-primary">Štandard</span>
+              <span id="mobileRpeCapKpi" class="font-label text-label-lg text-on-alert-spine-tint tabular-nums">≤ 7.5</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Zbaliteľná McGill karta -->
+        <article class="bg-surface border border-outline rounded-md overflow-hidden">
+          <button id="mcgillToggleBtn" type="button" aria-expanded="false" aria-controls="mcgillBody" onclick="toggleMcgillCard()"
+            class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-well/50 transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-alert-spine-tint text-on-alert-spine-tint shrink-0">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">shield</span>
+                <span class="font-label text-micro-label uppercase">SPINE GUARD</span>
+              </span>
+              <span class="font-title text-title-md text-text-primary truncate">Predtréningová aktivácia &amp; McGill Big 3</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span id="mcgillProgressText" class="font-label text-micro-label uppercase text-text-secondary tabular-nums">0/2</span>
+              <span id="mcgillChevron" class="material-symbols-outlined text-text-secondary">expand_more</span>
+            </div>
+          </button>
+
+          <div id="mcgillBody" class="hidden border-t border-outline p-gutter-lg bg-canvas/50 flex-col gap-gutter-md">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm" id="prep-checklist">
+              <label class="flex items-start gap-3 p-gutter-md rounded bg-surface border border-outline min-h-[44px] cursor-pointer">
+                <input type="checkbox" id="prep-cardio" onchange="togglePrepItem('cardio', this.checked)"
+                  class="mt-0.5 w-5 h-5 rounded text-primary border-outline focus:ring-primary shrink-0">
+                <div>
+                  <span class="block font-label text-label-lg text-text-primary">1. Všeobecné zahriatie (10 min pás)</span>
+                  <span class="block font-body text-body-sm text-text-secondary">Sklon 2,0 %, ~10 min/km — lubrikácia kĺbov.</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-gutter-md rounded bg-surface border border-outline min-h-[44px] cursor-pointer">
+                <input type="checkbox" id="prep-mcgill" onchange="togglePrepItem('mcgill', this.checked)"
+                  class="mt-0.5 w-5 h-5 rounded text-primary border-outline focus:ring-primary shrink-0">
+                <div>
+                  <span class="block font-label text-label-lg text-text-primary">2. Aktivácia McGill Big 3 (4–3–2 × 6–8 s)</span>
+                  <span class="block font-body text-body-sm text-text-secondary">Curl-Up, Side Plank, Bird-Dog — dýchanie „cez slamku“.</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-body text-body-sm text-text-secondary">Bezpečnostný strop: <strong class="text-on-alert-spine-tint tabular-nums">RPE 7.0–7.5</strong></span>
+              <button type="button" id="btn-toggle-spinal" aria-expanded="false" onclick="toggleSpinalDrawer()"
+                class="min-h-[36px] px-3 py-1 rounded bg-surface border border-outline text-primary font-label text-body-sm font-bold hover:bg-primary-tint">
+                Technika a zákazy
+              </button>
+            </div>
+
+            <div id="spinal-drawer" hidden class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm pt-2 border-t border-outline">
+              <div class="p-gutter-md rounded bg-surface border border-outline">
+                <h4 class="font-title text-body-md font-bold text-on-primary-tint mb-1">Modified Curl-Up</h4>
+                <p class="font-body text-body-sm text-text-secondary">Dlaň pod driekom nesmie cítiť zvýšený tlak pri zdvihu hlavy a hrudníka.</p>
+              </div>
+              <div class="p-gutter-md rounded bg-surface border border-outline">
+                <h4 class="font-title text-body-md font-bold text-on-primary-tint mb-1">Side Plank &amp; Bird-Dog</h4>
+                <p class="font-body text-body-sm text-text-secondary">360° lateral brace. Pri Bird-Dogu odlepte končatiny 2–3 cm, päta nízko.</p>
+              </div>
+              <div class="p-gutter-md rounded bg-surface border border-outline">
+                <h4 class="font-title text-body-md font-bold text-on-primary-tint mb-1">Zákazy &amp; stop signál</h4>
+                <p class="font-body text-body-sm text-text-secondary">Vyradené: RDL, ťažké voľné drepy, hyperextenzie so záťažou.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Zoznam cvikov (renderovaný zo WORKOUT_PLAN) -->
+        <section id="exercise-list" aria-label="Zoznam cvikov" class="flex flex-col gap-gutter-lg"></section>
+
+        <!-- SOP protokol a report dňa -->
+        <section class="bg-surface border border-outline rounded-md p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-headline text-headline-md text-text-primary">SOP Ramping W1–W4 &amp; Report dňa</h2>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="copyDaySummary()"
+                class="min-h-[40px] px-3 py-1.5 rounded bg-surface border border-primary text-primary font-label text-body-sm font-bold hover:bg-primary-tint">
+                Kopírovať report
+              </button>
+              <span id="copy-feedback" aria-live="polite" class="saved-badge is-visible font-label text-body-sm font-bold text-primary"></span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-body-sm">
+              <thead>
+                <tr class="bg-surface-well border-b border-outline text-text-secondary font-label text-micro-label uppercase">
+                  <th class="py-2 px-3">Séria</th>
+                  <th class="py-2 px-3">% Váhy</th>
+                  <th class="py-2 px-3">Opakovania</th>
+                  <th class="py-2 px-3">Pauza</th>
+                  <th class="py-2 px-3">Účel &amp; Objem</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline/60">
+                <tr><td class="py-2 px-3 font-bold">W1</td><td class="py-2 px-3 tabular-nums">50 %</td><td class="py-2 px-3">10 op. (Aklimatizácia: 5 / 8)</td><td class="py-2 px-3 tabular-nums">45 s</td><td class="py-2 px-3">Lubrikácia kĺbov — mimo objemu</td></tr>
+                <tr><td class="py-2 px-3 font-bold">W2</td><td class="py-2 px-3 tabular-nums">70 %</td><td class="py-2 px-3">5 op. (Aklimatizácia 2×: 4)</td><td class="py-2 px-3 tabular-nums">60 s</td><td class="py-2 px-3">Potenciácia a dráha — mimo objemu</td></tr>
+                <tr><td class="py-2 px-3 font-bold">W3</td><td class="py-2 px-3 tabular-nums">85 %</td><td class="py-2 px-3">2 op.</td><td class="py-2 px-3 tabular-nums">60–90 s</td><td class="py-2 px-3">Aktivácia motorických jednotiek — mimo objemu</td></tr>
+                <tr><td class="py-2 px-3 font-bold">W4</td><td class="py-2 px-3 tabular-nums">95 %</td><td class="py-2 px-3">1 op.</td><td class="py-2 px-3 tabular-nums">120 s</td><td class="py-2 px-3">Feeler pre CNS — mimo objemu</td></tr>
+                <tr><td class="py-2 px-3 font-bold">S1–S4</td><td class="py-2 px-3 tabular-nums">100 %</td><td class="py-2 px-3">Podľa cieľa (RPE 7.0–7.5)</td><td class="py-2 px-3 tabular-nums">60–120 s</td><td class="py-2 px-3 font-bold">100 % započítané do tonáže</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <pre id="day-report-preview" class="bg-surface-well border border-outline rounded p-gutter-md font-mono text-body-sm text-text-primary whitespace-pre-wrap tabular-nums m-0"></pre>
+        </section>
+      </main>
+
+      <!-- Pravý stĺpec (4 z 12 na desktope): Fixný ovládací panel (Časovač, KPI, Režim) -->
+      <aside aria-label="Ovládací panel a telemetria" class="hidden lg:flex lg:col-span-4 sticky top-20 flex-col gap-gutter-lg min-w-0">
+
+        <!-- Časovač pauzy -->
+        <section id="timer-panel" data-state="idle" class="bg-surface border border-outline rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-micro-label uppercase text-text-secondary">ČASOVAČ PAUZY</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="startRestTimer(45, 'W1 zahriatie')" class="px-2 py-1 rounded bg-surface-well text-text-secondary hover:text-text-primary font-label text-micro-label tabular-nums">45s</button>
+              <button type="button" onclick="startRestTimer(60, 'Izolácia / W2')" class="px-2 py-1 rounded bg-surface-well text-text-secondary hover:text-text-primary font-label text-micro-label tabular-nums">60s</button>
+              <button type="button" onclick="startRestTimer(90, 'Viackĺbový cvik')" class="px-2 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-micro-label font-bold tabular-nums">90s</button>
+              <button type="button" onclick="startRestTimer(120, 'Ťažká séria / W4')" class="px-2 py-1 rounded bg-surface-well text-text-secondary hover:text-text-primary font-label text-micro-label tabular-nums">120s</button>
+            </div>
+          </div>
+
+          <div class="bg-surface-well border border-outline rounded p-gutter-lg flex items-center justify-between">
+            <span id="timer-display" class="font-kpi text-kpi-lg text-text-primary tabular-nums">01:30</span>
+            <button type="button" onclick="resetTimer()" aria-label="Resetovať časovač"
+              class="w-10 h-10 inline-flex items-center justify-center rounded bg-surface border border-outline text-text-secondary hover:text-text-primary">
+              <span class="material-symbols-outlined text-[18px]">refresh</span>
+            </button>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-surface-well overflow-hidden">
+            <div id="timer-progress-fill" class="h-full w-0 bg-primary transition-all duration-150"></div>
+          </div>
+
+          <p id="timer-context" class="font-body text-body-sm text-text-secondary m-0">Pripravený · Vyberte pauzu alebo spustite zo série</p>
+
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <button id="btn-timer-toggle" type="button" onclick="toggleTimerPause()"
+              class="col-span-2 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">
+              <span id="dTimerIcon" class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+              <span id="dTimerLabel">Štart pauzy</span>
+            </button>
+
+            <button type="button" onclick="addTimerSeconds(15)"
+              class="col-span-1 inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded bg-surface text-on-surface border border-outline hover:bg-surface-well font-label text-label-lg tabular-nums">
+              +15s
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-outline/60">
+            <button type="button" onclick="addTimerSeconds(-15)"
+              class="min-h-[36px] px-2.5 rounded bg-surface-well border border-outline font-label text-body-sm font-bold tabular-nums">−15s</button>
+
+            <button id="btn-timer-sound" type="button" aria-pressed="true" onclick="toggleTimerSound()"
+              class="min-h-[36px] px-2.5 rounded bg-surface-well border border-outline font-label text-body-sm font-bold">Zvuk: Zap</button>
+
+            <button id="btn-wake-lock" type="button" aria-pressed="false" onclick="toggleAlwaysOnDisplay()"
+              class="min-h-[36px] px-2.5 rounded bg-surface-well border border-outline font-label text-body-sm font-bold">Displej: Auto</button>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 bg-surface-well px-3 py-2 rounded border border-outline/70 text-body-sm font-label font-bold text-text-secondary">
+            <span>Hlasitosť</span>
+            <input id="timer-volume-slider" type="range" min="0" max="100" step="5" value="85"
+              oninput="updateTimerVolume(this.value, false)" onchange="updateTimerVolume(this.value, true)"
+              class="w-24 accent-primary cursor-pointer">
+            <span id="timer-volume-val" class="text-text-primary tabular-nums">85 %</span>
+          </label>
+        </section>
+
+        <!-- KPI Telemetria dňa -->
+        <section class="bg-surface border border-outline rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+          <span class="font-label text-micro-label uppercase text-text-secondary">KPI TELEMETRIA DŇA</span>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div id="kpi-card-volume" data-status="info" class="bg-canvas border border-outline rounded p-gutter-md flex flex-col gap-1">
+              <span class="font-label text-micro-label uppercase text-text-secondary">OBJEM (S1–S4)</span>
+              <span id="kpi-total-volume" class="font-kpi text-kpi-lg text-text-primary tabular-nums">0 kg</span>
+              <span id="kpi-volume-note" class="font-body text-body-sm text-text-secondary">Len pracovné série</span>
+            </div>
+
+            <div id="kpi-card-progress" data-status="info" class="bg-canvas border border-outline rounded p-gutter-md flex flex-col gap-1">
+              <span class="font-label text-micro-label uppercase text-text-secondary">CVIKY</span>
+              <span id="kpi-completed-exercises" class="font-kpi text-kpi-lg text-text-primary tabular-nums">0 / 11</span>
+              <span id="kpi-sets-count" class="font-body text-body-sm text-text-secondary tabular-nums">0 sérií</span>
+            </div>
+
+            <div id="kpi-card-max" data-status="info" class="bg-canvas border border-outline rounded p-gutter-md flex flex-col gap-1">
+              <span class="font-label text-micro-label uppercase text-text-secondary">MAX. VÁHA</span>
+              <span id="kpi-max-weight" class="font-kpi text-kpi-lg text-text-primary tabular-nums">— kg</span>
+              <span id="kpi-max-exercise" class="font-body text-body-sm text-text-secondary truncate">Bez záznamu</span>
+            </div>
+
+            <div id="kpi-card-safety" data-status="ok" class="bg-canvas border border-outline rounded p-gutter-md flex flex-col gap-1">
+              <span class="font-label text-micro-label uppercase text-text-secondary">STROP RPE</span>
+              <span id="kpi-rpe-target" class="font-kpi text-kpi-lg text-text-primary tabular-nums">7.0–7.5</span>
+              <span id="kpi-safety-status" class="font-body text-body-sm text-primary font-bold">RIR 2–3 · Driek OK</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Režim intenzity a zaokrúhľovanie -->
+        <section class="bg-surface border border-outline rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-micro-label uppercase text-text-secondary">REŽIM INTENZITY</span>
+            <span class="font-label text-micro-label uppercase text-on-alert-spine-tint tabular-nums">STROP RPE 7.5</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1 bg-surface-well p-1 rounded border border-outline">
+            <button type="button" id="mode-standard" aria-pressed="true" onclick="setIntensityMode('standard')"
+              class="min-h-[40px] rounded bg-primary-tint text-on-primary-tint font-label text-body-sm font-bold">
+              Štandard (RPE 7.5)
+            </button>
+            <button type="button" id="mode-reentry" aria-pressed="false" onclick="setIntensityMode('reentry')"
+              class="min-h-[40px] rounded text-text-secondary font-label text-body-sm">
+              Deload (6.5–7.0)
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1.5 pt-2 border-t border-outline/60">
+            <span class="font-label text-micro-label uppercase text-text-secondary">ZAOKRÚHLENIE W1–W4</span>
+            <div class="grid grid-cols-2 gap-1 bg-surface-well p-1 rounded border border-outline">
+              <button type="button" id="round-exact" aria-pressed="true" onclick="setRoundingMode('exact')"
+                class="min-h-[38px] rounded bg-primary-tint text-on-primary-tint font-label text-body-sm font-bold">
+                Presne (0,1 kg)
+              </button>
+              <button type="button" id="round-plates" aria-pressed="false" onclick="setRoundingMode('plates')"
+                class="min-h-[38px] rounded text-text-secondary font-label text-body-sm">
+                Kotúče (2,5 kg)
+              </button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Mobilný Sticky Bottom Rest Timer Dock (viditeľný pod lg) -->
+    <aside id="floating-timer" data-state="idle" aria-label="Časovač pauzy"
+      class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-outline shadow-lg">
+      <div id="floating-timer-progress-track" class="w-full h-1.5 bg-surface-well">
+        <div id="floating-timer-progress-fill" class="h-full w-0 bg-primary transition-all duration-150"></div>
+      </div>
+      <div class="max-w-md mx-auto px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="floating-timer-label" class="font-label text-micro-label uppercase text-text-secondary">PAUZA</span>
+            <span id="floating-timer-context" class="font-body text-[11.5px] text-text-secondary truncate">Pripravený</span>
+          </div>
+          <span id="floating-timer-time" class="font-kpi text-kpi-lg text-text-primary tabular-nums">01:30</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="addTimerSeconds(-15)" aria-label="Odobrať 15 sekúnd"
+            class="min-h-[44px] px-2.5 rounded bg-surface-well text-on-surface-well border border-outline font-label text-body-sm font-bold tabular-nums">
+            −15s
+          </button>
+          <button type="button" onclick="addTimerSeconds(15)" aria-label="Pridať 15 sekúnd"
+            class="min-h-[44px] px-2.5 rounded bg-surface-well text-on-surface-well border border-outline font-label text-body-sm font-bold tabular-nums">
+            +15s
+          </button>
+          <button id="floating-timer-toggle" type="button" onclick="toggleTimerPause()"
+            class="inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">
+            <span id="timerIcon" class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+            <span id="timerBtnLabel">Štart</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobilné menu (Deň, Režim, Zaokrúhľovanie, CSV, Reset) -->
+    <div id="menuOverlay" class="hidden fixed inset-0 z-40 bg-on-canvas/30 flex items-end justify-center lg:hidden">
+      <div class="w-full max-w-md bg-surface border-t border-outline rounded-t-md p-gutter-lg flex flex-col gap-gutter-md max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-text-primary">Deň, režim &amp; akcie</h2>
+          <button type="button" onclick="closeMobileMenu()" aria-label="Zavrieť menu"
+            class="w-10 h-10 inline-flex items-center justify-center rounded border border-outline bg-surface text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-micro-label uppercase text-text-secondary">TRÉNINGOVÝ DEŇ</span>
+          <div class="grid grid-cols-3 gap-1.5 bg-surface-well p-1 rounded border border-outline">
+            <button type="button" data-day="A" aria-pressed="true" onclick="selectDay('A'); closeMobileMenu();" class="day-option min-h-[40px] rounded bg-primary-tint text-on-primary-tint font-label text-body-sm font-bold border border-primary">Full Body A</button>
+            <button type="button" data-day="B" aria-pressed="false" onclick="selectDay('B'); closeMobileMenu();" class="day-option min-h-[40px] rounded text-text-secondary font-label text-body-sm font-normal border border-transparent">Full Body B</button>
+            <button type="button" data-day="C" aria-pressed="false" onclick="selectDay('C'); closeMobileMenu();" class="day-option min-h-[40px] rounded text-text-secondary font-label text-body-sm font-normal border border-transparent">Full Body C</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-micro-label uppercase text-text-secondary">REŽIM INTENZITY &amp; W1–W4</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="mobile-mode-standard" type="button" aria-pressed="true" onclick="setIntensityMode('standard')" class="min-h-[40px] rounded border border-primary bg-primary-tint text-on-primary-tint font-label text-body-sm font-bold">Štandard (7.5)</button>
+            <button id="mobile-mode-reentry" type="button" aria-pressed="false" onclick="setIntensityMode('reentry')" class="min-h-[40px] rounded border border-outline bg-surface-well text-text-secondary font-label text-body-sm font-normal">Deload (6.5–7.0)</button>
+            <button id="mobile-round-exact" type="button" aria-pressed="true" onclick="setRoundingMode('exact')" class="min-h-[40px] rounded border border-primary bg-primary-tint text-on-primary-tint font-label text-body-sm font-bold">W1–W4: 0,1 kg</button>
+            <button id="mobile-round-plates" type="button" aria-pressed="false" onclick="setRoundingMode('plates')" class="min-h-[40px] rounded border border-outline bg-surface-well text-text-secondary font-label text-body-sm font-normal">W1–W4: 2,5 kg</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-micro-label uppercase text-text-secondary">PREDVOĽBY ČASOVAČA &amp; DISPLEJ</span>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" onclick="startRestTimer(45, 'W1 zahriatie'); closeMobileMenu();" class="min-h-[38px] rounded border border-outline bg-surface-well font-label text-body-sm font-bold tabular-nums">45s</button>
+            <button type="button" onclick="startRestTimer(60, 'Izolácia / W2'); closeMobileMenu();" class="min-h-[38px] rounded border border-outline bg-surface-well font-label text-body-sm font-bold tabular-nums">60s</button>
+            <button type="button" onclick="startRestTimer(90, 'Viackĺbový cvik'); closeMobileMenu();" class="min-h-[38px] rounded border border-outline bg-surface-well font-label text-body-sm font-bold tabular-nums">90s</button>
+            <button type="button" onclick="startRestTimer(120, 'Ťažká séria / W4'); closeMobileMenu();" class="min-h-[38px] rounded border border-outline bg-surface-well font-label text-body-sm font-bold tabular-nums">120s</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 mt-1">
+            <button id="mobile-btn-timer-sound" type="button" aria-pressed="true" onclick="toggleTimerSound()" class="min-h-[40px] rounded border border-primary bg-primary-tint text-on-primary-tint font-label text-body-sm font-bold">Zvuk: Zap</button>
+            <button id="mobile-btn-wake-lock" type="button" aria-pressed="false" onclick="toggleAlwaysOnDisplay()" class="min-h-[40px] rounded border border-outline bg-surface-well text-text-secondary font-label text-body-sm font-normal">Displej: Auto</button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-outline flex items-center justify-between gap-2">
+          <button type="button" onclick="exportDayCsv(); closeMobileMenu();"
+            class="min-h-[42px] px-3.5 rounded border border-primary text-primary font-label text-body-sm font-bold">
+            Export CSV
+          </button>
+          <button type="button" onclick="resetCurrentDay(this)"
+            class="min-h-[42px] px-4 rounded bg-destructive text-on-destructive font-label text-body-sm font-bold">
+            Vynulovať deň
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const WORKOUT_PLAN = {
+      A: {
+        id: `A`,
+        heading: `Streda: Full Body A — Heavy Base (Matrix)`,
+        subheading: `11 cvikov · Pracovné série S1–S4 · Strop RPE 7.0–7.5`,
+        exercises: [
+          {
+            id: `A1`, num: `1`, name: `Matrix Seated Leg Press`, warmupType: `full`, warmupLabel: `W1–W4 Ramping`,
+            target: `3 × 8–10`, targetSets: 3, restSec: 120, restLabel: `120 s`,
+            defaultEst: 140, reentryEst: 125, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 4` }, { key: `stop`, label: `Doraz`, placeholder: `napr. 2`, defaultVal: `6` }],
+            note: `RPE 7.5 — Zalisovaný zadok v opierke, nohy na šírku ramien. STOP pred retroverziou panvy.`
+          },
+          {
+            id: `A2`, num: `2`, name: `Matrix Seated Leg Curl`, warmupType: `accl1`, warmupLabel: `1× Aklimatizácia`,
+            target: `3 × 8–10`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 50, reentryEst: 47.5, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 3`, defaultVal: `6` }, { key: `pad`, label: `Zarážka`, placeholder: `napr. 4`, defaultVal: `4` }, { key: `pivot`, label: `Čap (os kolena)`, placeholder: `napr. 2`, defaultVal: `2` }],
+            note: `RPE 7.5 — Žltý čap zarovnaný na osi kolena, pomalá 2 s excentrika bez pohybu drieku.`
+          },
+          {
+            id: `A3`, num: `3`, name: `Matrix Lat Pulldown (Široký / Neutrál)`, warmupType: `full`, warmupLabel: `W1–W4 Ramping`,
+            target: `3 × 8–10`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 85, reentryEst: 70, isBodyweight: false,
+            settingsFields: [{ key: `thigh`, label: `Stehnová opierka`, placeholder: `napr. 5`, defaultVal: `2` }, { key: `grip`, label: `Úchop`, placeholder: `Široký / Neutrál` }],
+            note: `RPE 7.5 — Hrudník hore, kontrolovaný ťah bez zakláňania driekovej chrbtice.`
+          },
+          {
+            id: `A4`, num: `4`, name: `Chest-Supported Machine Row`, warmupType: `accl1`, warmupLabel: `1× Aklimatizácia`,
+            target: `3 × 8–10`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 75, reentryEst: 65, isBodyweight: false,
+            settingsFields: [{ key: `chest`, label: `Hrudná opierka`, placeholder: `napr. 3`, defaultVal: `6` }, { key: `seat`, label: `Sedadlo`, placeholder: `napr. 4`, defaultVal: `4` }],
+            note: `RPE 7.5 — Hrudník pevne na opierke, 1 s kontrakcia lopatiek, nulový strihový stres.`
+          },
+          {
+            id: `A5`, num: `5`, name: `Matrix Converging Chest Press`, warmupType: `full`, warmupLabel: `W1–W4 Ramping`,
+            target: `3 × 8–10`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 70, reentryEst: 60, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 4`, defaultVal: `3` }],
+            note: `RPE 7.5 — Rukoväte v úrovni stredného hrudníka, lopatky stabilizované v opierke.`
+          },
+          {
+            id: `A6`, num: `6`, name: `Shoulder Press na stroji (v sede)`, warmupType: `accl1`, warmupLabel: `1× Aklimatizácia`,
+            target: `3 × 8–10`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 45, reentryEst: 35, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 3`, defaultVal: `5` }],
+            note: `RPE 7.5 — Plná opora chrbta, pevný neutrálny driek bez prehnutej krížovej lordózy.`
+          },
+          {
+            id: `A7`, num: `7`, name: `gym80 Pure Kraft Lateral Raise (Shoulder Lateral Raise Dual)`, warmupType: `direct`, warmupLabel: `Priamo S1–S2`,
+            target: `2 × 12–15`, targetSets: 2, restSec: 60, restLabel: `60 s`,
+            defaultEst: 15, reentryEst: 12.5, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 3`, defaultVal: `4` }, { key: `pulley`, label: `Kladka / Ramená`, placeholder: `napr. 2` }],
+            note: `RPE 7.5 — Čistá izolácia stredného deltoidu bez švihu trupom.`
+          },
+          {
+            id: `A8a`, num: `8A`, name: `Biceps zdvih na kladke`, warmupType: `direct`, warmupLabel: `Priamo S1–S2`,
+            target: `2 × 10–12`, targetSets: 2, restSec: 0, restLabel: `0 s (Superséria s 8B)`,
+            defaultEst: 30, reentryEst: 25, isBodyweight: false,
+            settingsFields: [{ key: `pulley`, label: `Spodná kladka / Adaptér`, defaultVal: `Spodná kladka / rovná tyč` }],
+            note: `Superséria s 8B — Lakte fixované pri tele, prechod priamo na 8B bez prestávky.`
+          },
+          {
+            id: `A8b`, num: `8B`, name: `Triceps stláčanie kladky (Pushdown)`, warmupType: `direct`, warmupLabel: `Priamo S1–S2`,
+            target: `2 × 10–12`, targetSets: 2, restSec: 60, restLabel: `60 s (až po 8B)`,
+            defaultEst: 35, reentryEst: 30, isBodyweight: false,
+            settingsFields: [{ key: `pulley`, label: `Horná kladka / Adaptér`, defaultVal: `Horná kladka / lano` }],
+            note: `Pauza 60 s až po dokončení 8B — Plná extenzia tricepsu, spevnený trup.`
+          },
+          {
+            id: `A9a`, num: `9A`, name: `McGill Core: Bird-Dog`, warmupType: `core`, warmupLabel: `Core izometria`,
+            target: `2 × 6 op. (8 s)`, targetSets: 2, restSec: 0, restLabel: `0 s (Superséria s 9B)`,
+            defaultEst: 0, reentryEst: 0, isBodyweight: true,
+            settingsFields: [{ key: `setup`, label: `Stanovište`, defaultVal: `Podložka / vlastná váha` }],
+            note: `Superséria s 9B — 360° lateral brace, odlepenie 2–3 cm pred vystretím, nízka päta.`
+          },
+          {
+            id: `A9b`, num: `9B`, name: `McGill Core: Side Plank`, warmupType: `core`, warmupLabel: `Core izometria`,
+            target: `2 × 20–30 s`, targetSets: 2, restSec: 60, restLabel: `60 s`,
+            defaultEst: 0, reentryEst: 0, isBodyweight: true,
+            settingsFields: [{ key: `setup`, label: `Stanovište`, defaultVal: `Podložka / vlastná váha` }],
+            note: `Priamka telo–panva–päty. Zostať pevný pri zostupe na kolená. Zákaz hyperextenzií!`
+          }
+        ]
+      },
+      B: {
+        id: `B`,
+        heading: `Sobota: Full Body B — Upper & Quad Focus (Matrix)`,
+        subheading: `8 cvikov · Predúnava kvadricepsov, vrch tela a bočné deltoidy · Strop RPE 7.0–7.5`,
+        exercises: [
+          {
+            id: `B1`, num: `1`, name: `Predkopávanie na stroji (Pre-exhaustion)`, warmupType: `accl2`, warmupLabel: `2× Aklimatizácia`,
+            target: `3 × 12–15`, targetSets: 3, restSec: 60, restLabel: `60 s`,
+            defaultEst: 45, reentryEst: 40, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 3` }, { key: `shin`, label: `Holenný valec`, placeholder: `napr. 4` }],
+            note: `RPE 7.0 — Predúnava kvadricepsov znižuje potrebu ťažkej váhy na Leg Presse.`
+          },
+          {
+            id: `B2`, num: `2`, name: `Matrix Seated Leg Press`, warmupType: `accl2`, warmupLabel: `2× Aklimatizácia`,
+            target: `3 × 10–12`, targetSets: 3, restSec: 120, restLabel: `120 s`,
+            defaultEst: 140, reentryEst: 125, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 4` }, { key: `stop`, label: `Doraz`, placeholder: `napr. 2`, defaultVal: `6` }],
+            note: `RPE 7.0–7.5 — Hlboký rozsah pohybu bez odlepenia panvy od opierky.`
+          },
+          {
+            id: `B3`, num: `3`, name: `Incline Dumbbell Press (Šikmá lavica)`, warmupType: `full`, warmupLabel: `W1–W4 Ramping`,
+            target: `3 × 8–10`, targetSets: 3, restSec: 90, restLabel: `90–120 s`,
+            defaultEst: 60, reentryEst: 55, isBodyweight: false,
+            settingsFields: [{ key: `angle`, label: `Sklon lavice`, defaultVal: `30°` }, { key: `pin`, label: `Dierka`, placeholder: `napr. 3` }],
+            note: `RPE 7.5 — Sklon 30°, pevné nohy v zemi, neutrálny driek bez mostovania.`
+          },
+          {
+            id: `B4`, num: `4`, name: `Chest-Supported Row / Cable Row`, warmupType: `full`, warmupLabel: `W1–W4 Ramping`,
+            target: `3 × 10`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 75, reentryEst: 70, isBodyweight: false,
+            settingsFields: [{ key: `chest`, label: `Hrudná opierka`, placeholder: `napr. 3`, defaultVal: `6` }, { key: `seat`, label: `Sedadlo`, placeholder: `napr. 4`, defaultVal: `4` }],
+            note: `RPE 7.5 — Ťah lakťami k pásu, hrudník na opierke, nulový strihový stres na driek.`
+          },
+          {
+            id: `B5`, num: `5`, name: `Pec-Deck stroj (Chest Fly)`, warmupType: `direct`, warmupLabel: `Priamo S1–S2`,
+            target: `2 × 12–15`, targetSets: 2, restSec: 60, restLabel: `60 s`,
+            defaultEst: 45, reentryEst: 42.5, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 4` }, { key: `arms`, label: `Ramená stroja`, placeholder: `napr. 2` }],
+            note: `RPE 7.5 — Izolácia prsných svalov v natiahnutí, kontrolovaná negatívna fáza.`
+          },
+          {
+            id: `B6`, num: `6`, name: `gym80 Pure Kraft Lateral Raise (Shoulder Lateral Raise Dual)`, warmupType: `direct`, warmupLabel: `Priamo S1–S3`,
+            target: `3 × 12–15`, targetSets: 3, restSec: 60, restLabel: `60 s`,
+            defaultEst: 15, reentryEst: 12.5, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 3`, defaultVal: `4` }, { key: `pulley`, label: `Výška kladky / Ramená`, placeholder: `napr. 2` }],
+            note: `RPE 7.5 — Pomalé 2 s spúšťanie, čistá technika pre bočné deltoidy.`
+          },
+          {
+            id: `B7`, num: `7`, name: `Biceps zdvihy v sede (šikmá lavica)`, warmupType: `direct`, warmupLabel: `Priamo S1–S2`,
+            target: `2 × 10–12`, targetSets: 2, restSec: 60, restLabel: `60 s`,
+            defaultEst: 30, reentryEst: 30, isBodyweight: false,
+            settingsFields: [{ key: `angle`, label: `Sklon lavice`, placeholder: `napr. 45° / 60°` }],
+            note: `RPE 7.5 — Plná opora chrbta o lavicu eliminuje cheating trupom.`
+          },
+          {
+            id: `B8`, num: `8`, name: `Triceps kladka s lanom`, warmupType: `direct`, warmupLabel: `Priamo S1–S2`,
+            target: `2 × 10–12`, targetSets: 2, restSec: 60, restLabel: `60 s`,
+            defaultEst: 35, reentryEst: 35, isBodyweight: false,
+            settingsFields: [{ key: `pulley`, label: `Horná kladka`, defaultVal: `Horná kladka / lano` }],
+            note: `RPE 7.5 — Rozťahovanie lana na spodku dráhy, lakte fixované pri tele.`
+          }
+        ]
+      },
+      C: {
+        id: `C`,
+        heading: `Nedeľa: Full Body C — Posterior Chain & Core Stability (Matrix)`,
+        subheading: `8 cvikov · Hamstringy, gluteály, šetrenie kĺbov a reset · Strop RPE 7.0–7.5`,
+        exercises: [
+          {
+            id: `C1`, num: `1`, name: `Matrix Seated Leg Curl`, warmupType: `full`, warmupLabel: `W1–W4 Ramping`,
+            target: `3 × 10–12`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 50, reentryEst: 47.5, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 3`, defaultVal: `6` }, { key: `pad`, label: `Zarážka`, placeholder: `napr. 4`, defaultVal: `4` }, { key: `pivot`, label: `Čap (os kolena)`, placeholder: `napr. 2`, defaultVal: `2` }],
+            note: `RPE 7.5 — Dôraz na hamstringy v natiahnutí, 2 s excentrika, nulový tlak na driek.`
+          },
+          {
+            id: `C2`, num: `2`, name: `Matrix Converging Chest Press`, warmupType: `full`, warmupLabel: `W1–W4 Ramping`,
+            target: `3 × 8–10`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 70, reentryEst: 70, isBodyweight: false,
+            settingsFields: [{ key: `seat`, label: `Sedadlo`, placeholder: `napr. 4`, defaultVal: `3` }],
+            note: `RPE 7.5 — Šetrenie kĺbov po sobotnom tréningu, konvergentná dráha pohybu.`
+          },
+          {
+            id: `C3`, num: `3`, name: `Lat Pulldown (Neutrálny / Paralelný)`, warmupType: `full`, warmupLabel: `W1–W4 Ramping`,
+            target: `3 × 10`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 75, reentryEst: 60, isBodyweight: false,
+            settingsFields: [{ key: `thigh`, label: `Stehnová opierka`, placeholder: `napr. 5`, defaultVal: `2` }, { key: `grip`, label: `Úchop`, defaultVal: `Neutrálny / paralelný` }],
+            note: `RPE 7.5 — Nezávislé ramená Matrix, masívna kontrakcia bez záklonu drieku.`
+          },
+          {
+            id: `C4`, num: `4`, name: `Facepulls na kladke s lanom`, warmupType: `direct`, warmupLabel: `Priamo S1–S3`,
+            target: `3 × 12–15`, targetSets: 3, restSec: 60, restLabel: `60 s`,
+            defaultEst: 27.5, reentryEst: 27.5, isBodyweight: false,
+            settingsFields: [{ key: `pulley`, label: `Výška kladky`, defaultVal: `Úroveň tváre` }],
+            note: `RPE 7.5 — Ťahať k čelu/očiam, externá rotácia pre zdravie ramenných rotátorov.`
+          },
+          {
+            id: `C5`, num: `5`, name: `Glute Bridge / Hip Thrust na stroji`, warmupType: `accl2`, warmupLabel: `2× Aklimatizácia`,
+            target: `2–3 × 12`, targetSets: 3, restSec: 90, restLabel: `90 s`,
+            defaultEst: 40, reentryEst: 40, isBodyweight: false,
+            settingsFields: [{ key: `back`, label: `Opierka`, placeholder: `napr. 2` }, { key: `belt`, label: `Pás / Valec`, placeholder: `napr. 3` }],
+            note: `RPE 7.0 — 2 s kontrakcia gluteálov na vrchole na odľahčenie drieku.`
+          },
+          {
+            id: `C6`, num: `6`, name: `Biceps Hammer v sede s oporou`, warmupType: `direct`, warmupLabel: `Priamo S1–S2`,
+            target: `2 × 10–12`, targetSets: 2, restSec: 60, restLabel: `60 s`,
+            defaultEst: 30, reentryEst: 30, isBodyweight: false,
+            settingsFields: [{ key: `angle`, label: `Sklon lavice`, placeholder: `napr. 75°` }],
+            note: `RPE 7.5 — Brachialis a predlaktie, lakte uzamknuté, opora chrbta.`
+          },
+          {
+            id: `C7`, num: `7`, name: `Triceps nad hlavou s lanom na kladke`, warmupType: `direct`, warmupLabel: `Priamo S1–S2`,
+            target: `2 × 12`, targetSets: 2, restSec: 60, restLabel: `60 s`,
+            defaultEst: 30, reentryEst: 30, isBodyweight: false,
+            settingsFields: [{ key: `pulley`, label: `Výška kladky`, defaultVal: `Stredná / horná kladka` }],
+            note: `RPE 7.5 — Dlhá hlava tricepsu v natiahnutí, 360° core brace.`
+          },
+          {
+            id: `C8`, num: `8`, name: `McGill Big 3 (Curl-Up + Side Plank + Bird-Dog)`, warmupType: `core`, warmupLabel: `Core reset`,
+            target: `2 série (4–3–2 × 8 s)`, targetSets: 2, restSec: 60, restLabel: `60 s`,
+            defaultEst: 0, reentryEst: 0, isBodyweight: true,
+            settingsFields: [{ key: `setup`, label: `Stanovište`, defaultVal: `Podložka / vlastná váha` }],
+            note: `Neuromuskulárny reset chrbtice a lumbálna stabilita. ZÁKAZ hyperextenzií!`
+          }
+        ]
+      }
+    };
+
+    let appState = {
+      activeDay: `A`,
+      intensityMode: `standard`,
+      roundingMode: `exact`,
+      alwaysOnDisplay: false,
+      soundOn: true,
+      timerVolume: 85,
+      prep: { A: { cardio: false, mcgill: false }, B: { cardio: false, mcgill: false }, C: { cardio: false, mcgill: false } },
+      machineSettings: {},
+      logs: {}
+    };
+
+    const STORAGE_KEY = `gym_tracker_v9_vitals_state`;
+
+    let timerState = {
+      totalSec: 90,
+      remainingSec: 90,
+      endTime: null,
+      warned10: false,
+      hasStarted: false,
+      running: false,
+      done: false,
+      soundOn: true,
+      contextLabel: `Pripravený`,
+      intervalId: null
+    };
+
+    let audioCtx = null;
+    let wakeLockSentinel = null;
+    let saveNoticeTimers = {};
+
+    function getExerciseMeta(exId) {
+      const days = [`A`, `B`, `C`];
+      for (let d = 0; d < days.length; d++) {
+        const list = WORKOUT_PLAN[days[d]].exercises;
+        for (let i = 0; i < list.length; i++) if (list[i].id === exId) return list[i];
+      }
+      return null;
+    }
+
+    function ensureExerciseLog(ex) {
+      if (!appState.logs[ex.id]) {
+        const initialEst = appState.intensityMode === `reentry` ? ex.reentryEst : ex.defaultEst;
+        appState.logs[ex.id] = {
+          estWeight: initialEst,
+          warmupDone: {},
+          sets: [{ w: ``, r: `` }, { w: ``, r: `` }, { w: ``, r: `` }, { w: ``, r: `` }],
+          rpe: ``
+        };
+      }
+      if (!appState.machineSettings[ex.id]) {
+        appState.machineSettings[ex.id] = {};
+      }
+      for (let i = 0; i < ex.settingsFields.length; i++) {
+        const f = ex.settingsFields[i];
+        const cur = appState.machineSettings[ex.id][f.key];
+        if ((cur === undefined || cur === null || String(cur).trim() === ``) && f.defaultVal) {
+          appState.machineSettings[ex.id][f.key] = f.defaultVal;
+        } else if (cur === undefined) {
+          appState.machineSettings[ex.id][f.key] = ``;
+        }
+      }
+    }
+
+    function initDefaultState() {
+      const days = [`A`, `B`, `C`];
+      for (let d = 0; d < days.length; d++) {
+        const list = WORKOUT_PLAN[days[d]].exercises;
+        for (let i = 0; i < list.length; i++) ensureExerciseLog(list[i]);
+      }
+    }
+
+    async function persistState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function mergeSavedState(saved) {
+      if (!saved || typeof saved !== `object`) return;
+      if (saved.activeDay && WORKOUT_PLAN[saved.activeDay]) appState.activeDay = saved.activeDay;
+      if (saved.intensityMode === `standard` || saved.intensityMode === `reentry`) appState.intensityMode = saved.intensityMode;
+      if (saved.roundingMode === `exact` || saved.roundingMode === `plates`) appState.roundingMode = saved.roundingMode;
+      if (typeof saved.alwaysOnDisplay === `boolean`) appState.alwaysOnDisplay = saved.alwaysOnDisplay;
+      if (typeof saved.soundOn === `boolean`) appState.soundOn = saved.soundOn;
+      timerState.soundOn = Boolean(appState.soundOn);
+      if (typeof saved.timerVolume === `number` && !isNaN(saved.timerVolume)) {
+        appState.timerVolume = Math.min(100, Math.max(0, Math.round(saved.timerVolume)));
+      }
+      if (saved.prep && typeof saved.prep === `object`) {
+        [`A`, `B`, `C`].forEach((k) => {
+          if (saved.prep[k]) appState.prep[k] = { cardio: Boolean(saved.prep[k].cardio), mcgill: Boolean(saved.prep[k].mcgill) };
+        });
+      }
+      if (saved.machineSettings && typeof saved.machineSettings === `object`) {
+        appState.machineSettings = Object.assign({}, appState.machineSettings, saved.machineSettings);
+      }
+      if (saved.logs && typeof saved.logs === `object`) {
+        appState.logs = Object.assign({}, appState.logs, saved.logs);
+      }
+      initDefaultState();
+    }
+
+    function formatNumSk(num) {
+      if (num === null || num === undefined || isNaN(num)) return `0`;
+      const rounded = Math.round(num * 10) / 10;
+      return rounded.toString().replace(`.`, `,`);
+    }
+
+    function formatIntSk(num) {
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ` `);
+    }
+
+    function calcWarmupWeight(estWeight, pct) {
+      const w = parseFloat(estWeight);
+      if (isNaN(w) || w <= 0) return `—`;
+      const raw = w * pct;
+      if (appState.roundingMode === `plates`) return formatNumSk(Math.round(raw / 2.5) * 2.5);
+      return formatNumSk(Math.round(raw * 10) / 10);
+    }
+
+    function getWarmupSpec(ex) {
+      if (ex.warmupType === `full`) {
+        return [
+          { code: `W1`, pct: 0.5, pctLabel: `50 %`, reps: `10 op.`, rest: 45, restLabel: `45 s` },
+          { code: `W2`, pct: 0.7, pctLabel: `70 %`, reps: `5 op.`, rest: 60, restLabel: `60 s` },
+          { code: `W3`, pct: 0.85, pctLabel: `85 %`, reps: `2 op.`, rest: 75, restLabel: `60–90 s` },
+          { code: `W4`, pct: 0.95, pctLabel: `95 %`, reps: `1 op.`, rest: 120, restLabel: `120 s` }
+        ];
+      }
+      if (ex.warmupType === `accl1`) return [{ code: `W1`, pct: 0.5, pctLabel: `50 %`, reps: `5 op.`, rest: 45, restLabel: `45 s` }];
+      if (ex.warmupType === `accl2`) {
+        return [
+          { code: `W1`, pct: 0.5, pctLabel: `50 %`, reps: `8 op.`, rest: 45, restLabel: `45 s` },
+          { code: `W2`, pct: 0.7, pctLabel: `70 %`, reps: `4 op.`, rest: 60, restLabel: `60 s` }
+        ];
+      }
+      return [];
+    }
+
+    function computeExerciseStats(ex) {
+      const log = appState.logs[ex.id];
+      let maxW = 0, vol = 0, filledSets = 0;
+      for (let i = 0; i < 4; i++) {
+        const s = log.sets[i];
+        const w = parseFloat(String(s.w).replace(`,`, `.`));
+        const r = parseFloat(String(s.r).replace(`,`, `.`));
+        const hasW = !isNaN(w) && w >= 0 && String(s.w).trim() !== ``;
+        const hasR = !isNaN(r) && r > 0 && String(s.r).trim() !== ``;
+        if (ex.isBodyweight) {
+          if (hasR) filledSets++;
+        } else if (hasW && hasR) {
+          filledSets++;
+          if (w > maxW) maxW = w;
+          vol += w * r;
+        }
+      }
+      return { maxW, vol: Math.round(vol), filledSets };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function openMobileMenu() {
+      document.getElementById(`menuOverlay`)?.classList.remove(`hidden`);
+      document.getElementById(`daySelectorBtn`)?.setAttribute(`aria-expanded`, `true`);
+    }
+
+    function closeMobileMenu() {
+      document.getElementById(`menuOverlay`)?.classList.add(`hidden`);
+      document.getElementById(`daySelectorBtn`)?.setAttribute(`aria-expanded`, `false`);
+    }
+
+    function toggleMcgillCard() {
+      const btn = document.getElementById(`mcgillToggleBtn`);
+      const body = document.getElementById(`mcgillBody`);
+      const chev = document.getElementById(`mcgillChevron`);
+      if (!btn || !body) return;
+      const open = btn.getAttribute(`aria-expanded`) === `true`;
+      btn.setAttribute(`aria-expanded`, String(!open));
+      body.classList.toggle(`hidden`, open);
+      body.classList.toggle(`flex`, !open);
+      if (chev) chev.textContent = open ? `expand_more` : `expand_less`;
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderModeControls();
+      renderPrepChecklist();
+      renderExercises();
+      renderSummaryAndReport();
+    }
+
+    function applyOptionBtnState(el, isActive, baseClass) {
+      if (!el) return;
+      el.setAttribute(`aria-pressed`, String(isActive));
+      const stateClass = isActive
+        ? `bg-primary-tint text-on-primary-tint border-primary font-bold`
+        : `bg-surface-well text-text-secondary border-outline font-normal`;
+      el.className = `${baseClass} ${stateClass}`;
+    }
+
+    function renderTabs() {
+      const dayNames = { A: `Full Body A`, B: `Full Body B`, C: `Full Body C` };
+      [`A`, `B`, `C`].forEach((d) => {
+        const tab = document.getElementById(`tab-${d}`);
+        if (!tab) return;
+        const active = d === appState.activeDay;
+        tab.setAttribute(`aria-selected`, String(active));
+        tab.className = active
+          ? `desktop-day-tab min-h-[36px] px-gutter-md py-1 rounded bg-primary-tint text-on-primary-tint font-label text-body-sm font-bold border border-primary`
+          : `desktop-day-tab min-h-[36px] px-gutter-md py-1 rounded text-text-secondary hover:text-text-primary font-label text-body-sm font-normal border border-transparent`;
+      });
+
+      document.querySelectorAll(`#menuOverlay [data-day]`).forEach((btn) => {
+        const active = btn.dataset.day === appState.activeDay;
+        btn.setAttribute(`aria-pressed`, String(active));
+        btn.className = active
+          ? `day-option min-h-[40px] rounded bg-primary-tint text-on-primary-tint font-label text-body-sm font-bold border border-primary`
+          : `day-option min-h-[40px] rounded text-text-secondary font-label text-body-sm font-normal border border-transparent`;
+      });
+
+      const curLabel = document.getElementById(`currentDayLabel`);
+      if (curLabel) curLabel.textContent = dayNames[appState.activeDay] || `Full Body A`;
+
+      const plan = WORKOUT_PLAN[appState.activeDay];
+      document.getElementById(`day-heading`).textContent = plan.heading;
+      document.getElementById(`day-subheading`).textContent = plan.subheading;
+    }
+
+    function renderModeControls() {
+      const isStd = appState.intensityMode === `standard`;
+      applyOptionBtnState(document.getElementById(`mode-standard`), isStd, `min-h-[40px] rounded border font-label text-body-sm`);
+      applyOptionBtnState(document.getElementById(`mode-reentry`), !isStd, `min-h-[40px] rounded border font-label text-body-sm`);
+      applyOptionBtnState(document.getElementById(`mobile-mode-standard`), isStd, `min-h-[40px] rounded border font-label text-body-sm`);
+      applyOptionBtnState(document.getElementById(`mobile-mode-reentry`), !isStd, `min-h-[40px] rounded border font-label text-body-sm`);
+
+      const isExact = appState.roundingMode === `exact`;
+      applyOptionBtnState(document.getElementById(`round-exact`), isExact, `min-h-[38px] rounded border font-label text-body-sm`);
+      applyOptionBtnState(document.getElementById(`round-plates`), !isExact, `min-h-[38px] rounded border font-label text-body-sm`);
+      applyOptionBtnState(document.getElementById(`mobile-round-exact`), isExact, `min-h-[40px] rounded border font-label text-body-sm`);
+      applyOptionBtnState(document.getElementById(`mobile-round-plates`), !isExact, `min-h-[40px] rounded border font-label text-body-sm`);
+
+      const mobMode = document.getElementById(`mobileModeKpi`);
+      const mobCap = document.getElementById(`mobileRpeCapKpi`);
+      if (mobMode) mobMode.textContent = isStd ? `Štandard` : `Deload`;
+      if (mobCap) mobCap.textContent = isStd ? `≤ 7.5` : `≤ 7.0`;
+    }
+
+    function renderPrepChecklist() {
+      const p = appState.prep[appState.activeDay] || { cardio: false, mcgill: false };
+      const c1 = document.getElementById(`prep-cardio`);
+      const c2 = document.getElementById(`prep-mcgill`);
+      if (c1) c1.checked = Boolean(p.cardio);
+      if (c2) c2.checked = Boolean(p.mcgill);
+      const done = (p.cardio ? 1 : 0) + (p.mcgill ? 1 : 0);
+      const prog = document.getElementById(`mcgillProgressText`);
+      if (prog) prog.textContent = `${done}/2`;
+    }
+
+    function renderExercises() {
+      const container = document.getElementById(`exercise-list`);
+      if (!container) return;
+      const plan = WORKOUT_PLAN[appState.activeDay];
+      let html = ``;
+
+      for (let i = 0; i < plan.exercises.length; i++) {
+        const ex = plan.exercises[i];
+        ensureExerciseLog(ex);
+        const log = appState.logs[ex.id];
+        const settings = appState.machineSettings[ex.id];
+        const stats = computeExerciseStats(ex);
+        const warmups = getWarmupSpec(ex);
+
+        let settingsHtml = ``;
+        for (let s = 0; s < ex.settingsFields.length; s++) {
+          const f = ex.settingsFields[s];
+          const val = settings[f.key] !== undefined ? settings[f.key] : ``;
+          settingsHtml += `
+            <div class="flex flex-col gap-1">
+              <label for="ms-${ex.id}-${f.key}" class="font-label text-micro-label uppercase text-text-secondary">${escapeHtml(f.label)}</label>
+              <input type="text" id="ms-${ex.id}-${f.key}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || ``)}"
+                oninput="updateMachineSetting('${ex.id}', '${f.key}', this.value)"
+                class="min-h-[38px] w-full rounded bg-surface border border-outline px-2.5 py-1 font-body text-body-sm font-semibold text-text-primary">
+            </div>
+          `;
+        }
+
+        let pillsHtml = ``;
+        for (let w = 0; w < warmups.length; w++) {
+          const wu = warmups[w];
+          const calcW = calcWarmupWeight(log.estWeight, wu.pct);
+          const isDone = Boolean(log.warmupDone && log.warmupDone[wu.code]);
+          pillsHtml += `
+            <button type="button" aria-pressed="${isDone ? `true` : `false`}"
+              onclick="toggleWarmupDone('${ex.id}', '${wu.code}', ${wu.rest}, '${escapeHtml(ex.name)}')"
+              class="flex flex-col gap-0.5 p-2.5 rounded border text-left transition-colors ${isDone ? `bg-primary-tint border-primary` : `bg-surface border-outline hover:bg-surface-well`}">
+              <span class="flex items-center justify-between font-label text-micro-label uppercase ${isDone ? `text-on-primary-tint` : `text-text-secondary`}">
+                <span>${wu.code} (${wu.pctLabel})</span>
+                <span>${isDone ? `✓` : wu.restLabel}</span>
+              </span>
+              <span class="font-title text-body-md font-bold text-text-primary tabular-nums">${calcW} kg × ${wu.reps}</span>
+            </button>
+          `;
+        }
+
+        const warmupHtml = `
+          <div class="rounded bg-canvas border border-outline/80 p-gutter-md flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-end justify-between gap-2">
+              <div class="flex items-end gap-1.5 flex-wrap">
+                <div class="flex flex-col gap-1 w-28">
+                  <label for="est-${ex.id}" class="font-label text-micro-label uppercase text-text-secondary">Odhad (kg)</label>
+                  <input type="number" step="0.5" min="0" inputmode="decimal" id="est-${ex.id}"
+                    value="${log.estWeight !== `` ? escapeHtml(log.estWeight) : ``}"
+                    oninput="updateEstWeight('${ex.id}', this.value)"
+                    class="min-h-[38px] w-full rounded bg-surface border border-outline px-2.5 py-1 font-label text-label-lg text-text-primary tabular-nums">
+                </div>
+                <button type="button" onclick="stepEstWeight('${ex.id}', -2.5)" class="min-w-[38px] min-h-[38px] px-2 rounded bg-surface border border-outline font-label text-body-sm font-bold hover:bg-surface-well tabular-nums">−2,5</button>
+                <button type="button" onclick="stepEstWeight('${ex.id}', 2.5)" class="min-w-[38px] min-h-[38px] px-2 rounded bg-surface border border-outline font-label text-body-sm font-bold hover:bg-surface-well tabular-nums">+2,5</button>
+              </div>
+              <span class="font-label text-micro-label uppercase text-text-secondary">${warmups.length > 0 ? `Mimo objemu` : `Bez W1–W4`}</span>
+            </div>
+            ${warmups.length > 0 ? `<div id="wgrid-${ex.id}" class="grid grid-cols-2 sm:grid-cols-4 gap-2">${pillsHtml}</div>` : `<div id="wgrid-${ex.id}" hidden></div>`}
+          </div>
+        `;
+
+        let setsHtml = ``;
+        for (let idx = 0; idx < 4; idx++) {
+          const sObj = log.sets[idx];
+          const isOptional = idx >= ex.targetSets;
+          const isFilled = ex.isBodyweight
+            ? String(sObj.r).trim() !== ``
+            : (String(sObj.w).trim() !== `` && String(sObj.r).trim() !== ``);
+
+          setsHtml += `
+            <div id="setbox-${ex.id}-${idx}" class="rounded p-2.5 border flex flex-col gap-2 ${isFilled ? `bg-primary-tint/40 border-primary` : `bg-surface-well border-outline`} ${isOptional ? `border-dashed` : ``}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-label text-micro-label uppercase font-bold text-text-primary tabular-nums">S${idx + 1}${isOptional ? ` (opt)` : ``}</span>
+                ${ex.restSec === 0 ? `<span class="font-label text-micro-label text-text-secondary">Superséria</span>` : ``}
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div class="flex flex-col gap-0.5">
+                  <label for="sw-${ex.id}-${idx}" class="font-label text-[10px] uppercase text-text-secondary">${ex.isBodyweight ? `Záťaž` : `Váha (kg)`}</label>
+                  <input type="number" step="0.5" min="0" inputmode="decimal" id="sw-${ex.id}-${idx}"
+                    value="${escapeHtml(sObj.w)}" placeholder="${log.estWeight || `0`}"
+                    oninput="updateSetVal('${ex.id}', ${idx}, 'w', this.value)"
+                    class="min-h-[38px] w-full rounded bg-surface border border-outline px-2 py-1 font-label text-label-lg text-text-primary tabular-nums">
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="sr-${ex.id}-${idx}" class="font-label text-[10px] uppercase text-text-secondary">${ex.isBodyweight ? `Op./sek.` : `Opak.`}</label>
+                  <input type="number" step="1" min="0" inputmode="numeric" id="sr-${ex.id}-${idx}"
+                    value="${escapeHtml(sObj.r)}" placeholder="0"
+                    oninput="updateSetVal('${ex.id}', ${idx}, 'r', this.value)"
+                    class="min-h-[38px] w-full rounded bg-surface border border-outline px-2 py-1 font-label text-label-lg text-text-primary tabular-nums">
+                </div>
+              </div>
+              ${ex.restSec > 0 ? `
+              <button type="button" onclick="startRestTimer(${ex.restSec}, 'S${idx + 1} · ${escapeHtml(ex.name)}')"
+                class="w-full min-h-[44px] mt-1 px-3 py-2 rounded bg-primary-tint text-on-primary-tint border border-primary/40 hover:bg-primary hover:text-on-primary active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5 font-label text-body-sm font-bold tabular-nums">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">timer</span>
+                <span>Pauza ${ex.restSec} s</span>
+              </button>` : ``}
+            </div>
+          `;
+        }
+
+        const rpeSelected = log.rpe || ``;
+        html += `
+          <article id="card-${ex.id}" class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded bg-primary-tint text-on-primary-tint font-label text-body-sm font-extrabold inline-flex items-center justify-center shrink-0 tabular-nums">${escapeHtml(ex.num)}</span>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-text-primary">${escapeHtml(ex.name)}</h3>
+                  <div class="flex flex-wrap gap-1.5 mt-1">
+                    <span class="px-2.5 py-0.5 rounded-full bg-alert-spine-tint text-on-alert-spine-tint font-label text-micro-label">${escapeHtml(ex.warmupLabel)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-primary-tint text-on-primary-tint font-label text-micro-label">Cieľ: ${escapeHtml(ex.target)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-surface-well text-text-secondary font-label text-micro-label">Pauza: ${escapeHtml(ex.restLabel)}</span>
+                  </div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-surface-well text-text-primary font-label text-micro-label uppercase tabular-nums shrink-0">${stats.filledSets} / ${ex.targetSets}</span>
+            </header>
+
+            <div class="rounded bg-surface-well border border-outline/70 p-gutter-md flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-micro-label uppercase text-text-secondary">Nastavenie stroja</span>
+                <span id="saved-${ex.id}" class="saved-badge font-label text-micro-label text-primary">Uložené ✓</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${settingsHtml}</div>
+            </div>
+
+            ${warmupHtml}
+
+            <div class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label text-micro-label uppercase text-text-secondary">Pracovné série (S1–S4)</span>
+                <button type="button" id="prefill-btn-${ex.id}" onclick="prefillEstimatedWeight('${ex.id}')"
+                  class="min-h-[34px] px-2.5 py-1 rounded bg-surface border border-outline text-text-primary font-label text-micro-label font-bold hover:bg-surface-well tabular-nums">
+                  Predvyplniť váhu (${log.estWeight !== `` && log.estWeight !== null && log.estWeight !== undefined ? escapeHtml(log.estWeight) : `0`} kg)
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">${setsHtml}</div>
+            </div>
+
+            <footer class="flex flex-wrap items-end justify-between gap-3 pt-2.5 border-t border-outline/70">
+              <div class="flex items-center gap-5">
+                <div>
+                  <div class="font-label text-micro-label uppercase text-text-secondary">Max. váha</div>
+                  <div id="ex-max-${ex.id}" class="font-title text-title-md font-extrabold text-text-primary tabular-nums">${ex.isBodyweight ? `Vlastná` : `${formatNumSk(stats.maxW)} kg`}</div>
+                </div>
+                <div>
+                  <div class="font-label text-micro-label uppercase text-text-secondary">Objem</div>
+                  <div id="ex-vol-${ex.id}" class="font-title text-title-md font-extrabold text-text-primary tabular-nums">${formatIntSk(stats.vol)} kg</div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1 w-full sm:w-44">
+                <label for="rpe-${ex.id}" class="font-label text-micro-label uppercase text-text-secondary">RPE (Strop 7.5)</label>
+                <select id="rpe-${ex.id}" onchange="updateExerciseRpe('${ex.id}', this.value)"
+                  class="min-h-[38px] w-full rounded bg-surface border border-outline px-2.5 py-1 font-label text-body-sm font-bold text-text-primary">
+                  <option value="" ${rpeSelected === `` ? `selected` : ``}>Nezadané</option>
+                  <option value="6.5" ${rpeSelected === `6.5` ? `selected` : ``}>RPE 6.5 (Deload)</option>
+                  <option value="7.0" ${rpeSelected === `7.0` ? `selected` : ``}>RPE 7.0 (Ideál)</option>
+                  <option value="7.5" ${rpeSelected === `7.5` ? `selected` : ``}>RPE 7.5 (Strop OK)</option>
+                  <option value="8.0" ${rpeSelected === `8.0` ? `selected` : ``}>RPE 8.0 (Hrana)</option>
+                  <option value="8.5" ${rpeSelected === `8.5` ? `selected` : ``}>RPE 8.5+ (Nad limit)</option>
+                </select>
+              </div>
+            </footer>
+
+            <div class="rounded bg-canvas border-l-4 border-primary px-3 py-2 font-body text-body-sm text-text-secondary">
+              <strong class="text-text-primary">Technika &amp; driek:</strong> ${escapeHtml(ex.note)}
+            </div>
+          </article>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function updateExerciseLiveDisplays(exId) {
+      const ex = getExerciseMeta(exId);
+      if (!ex) return;
+      const log = appState.logs[ex.id];
+      const stats = computeExerciseStats(ex);
+
+      const maxEl = document.getElementById(`ex-max-${ex.id}`);
+      const volEl = document.getElementById(`ex-vol-${ex.id}`);
+      if (maxEl) maxEl.textContent = ex.isBodyweight ? `Vlastná` : `${formatNumSk(stats.maxW)} kg`;
+      if (volEl) volEl.textContent = `${formatIntSk(stats.vol)} kg`;
+
+      for (let i = 0; i < 4; i++) {
+        const sObj = log.sets[i];
+        const isFilled = ex.isBodyweight
+          ? String(sObj.r).trim() !== ``
+          : (String(sObj.w).trim() !== `` && String(sObj.r).trim() !== ``);
+        const box = document.getElementById(`setbox-${ex.id}-${i}`);
+        if (box) {
+          box.className = `rounded p-2.5 border flex flex-col gap-2 ${isFilled ? `bg-primary-tint/40 border-primary` : `bg-surface-well border-outline`} ${i >= ex.targetSets ? `border-dashed` : ``}`;
+        }
+      }
+
+      renderSummaryAndReport();
+    }
+
+    function renderSummaryAndReport() {
+      const plan = WORKOUT_PLAN[appState.activeDay];
+      let totalVol = 0, totalSets = 0, completedExercises = 0, maxDayW = 0, maxDayEx = ``, maxRpe = 0;
+
+      const reportLines = [
+        `${plan.heading} (${appState.intensityMode === `reentry` ? `Deload` : `Štandard`})`,
+        `--------------------------------------------------`
+      ];
+
+      for (let i = 0; i < plan.exercises.length; i++) {
+        const ex = plan.exercises[i];
+        ensureExerciseLog(ex);
+        const log = appState.logs[ex.id];
+        const stats = computeExerciseStats(ex);
+        totalVol += stats.vol;
+        totalSets += stats.filledSets;
+        if (stats.filledSets > 0) completedExercises++;
+        if (stats.maxW > maxDayW) { maxDayW = stats.maxW; maxDayEx = ex.name; }
+        const rpeNum = parseFloat(log.rpe);
+        if (!isNaN(rpeNum) && rpeNum > maxRpe) maxRpe = rpeNum;
+
+        const filledParts = [];
+        for (let s = 0; s < 4; s++) {
+          const sObj = log.sets[s];
+          if (ex.isBodyweight) {
+            if (String(sObj.r).trim() !== ``) filledParts.push(`S${s + 1}: ${sObj.r}`);
+          } else if (String(sObj.w).trim() !== `` && String(sObj.r).trim() !== ``) {
+            filledParts.push(`${sObj.w}×${sObj.r}`);
+          }
+        }
+        if (filledParts.length > 0) {
+          reportLines.push(`${ex.num}. ${ex.name}: ${filledParts.join(`, `)} (${formatIntSk(stats.vol)} kg${log.rpe ? ` | RPE ${log.rpe}` : ``})`);
+        }
+      }
+
+      reportLines.push(`--------------------------------------------------`);
+      reportLines.push(`CELKOVÝ OBJEM: ${formatIntSk(totalVol)} kg (${totalSets} sérií)`);
+
+      const volFormatted = formatIntSk(totalVol);
+      const elVol = document.getElementById(`kpi-total-volume`);
+      if (elVol) elVol.textContent = `${volFormatted} kg`;
+
+      const mobVol = document.getElementById(`mobileVolumeKpi`);
+      if (mobVol) mobVol.innerHTML = `${volFormatted} <span class="text-body-sm font-label text-text-secondary">kg</span>`;
+
+      const mobSets = document.getElementById(`mobileHeaderSetsBadge`);
+      if (mobSets) mobSets.textContent = `${totalSets} SÉRIÍ`;
+
+      const elProg = document.getElementById(`kpi-completed-exercises`);
+      if (elProg) elProg.textContent = `${completedExercises} / ${plan.exercises.length}`;
+
+      const elSets = document.getElementById(`kpi-sets-count`);
+      if (elSets) elSets.textContent = `${totalSets} sérií`;
+
+      const elMax = document.getElementById(`kpi-max-weight`);
+      if (elMax) elMax.textContent = maxDayW > 0 ? `${formatNumSk(maxDayW)} kg` : `— kg`;
+
+      const elMaxEx = document.getElementById(`kpi-max-exercise`);
+      if (elMaxEx) elMaxEx.textContent = maxDayW > 0 ? maxDayEx : `Bez záznamu`;
+
+      const kpiRpe = document.getElementById(`kpi-rpe-target`);
+      const kpiSafety = document.getElementById(`kpi-safety-status`);
+      const targetText = appState.intensityMode === `reentry` ? `6.5–7.0` : `7.0–7.5`;
+      if (kpiRpe) kpiRpe.textContent = maxRpe > 0 ? `${formatNumSk(maxRpe)} / ${targetText}` : targetText;
+      if (kpiSafety) {
+        if (maxRpe >= 8.5) {
+          kpiSafety.className = `font-body text-body-sm text-destructive font-bold`;
+          kpiSafety.textContent = `Nad limitom! Znížte záťaž`;
+        } else if (maxRpe >= 8.0) {
+          kpiSafety.className = `font-body text-body-sm text-on-alert-spine-tint font-bold`;
+          kpiSafety.textContent = `Hrana RPE — strážte driek`;
+        } else {
+          kpiSafety.className = `font-body text-body-sm text-primary font-bold`;
+          kpiSafety.textContent = `RIR 2–3 · Driek OK`;
+        }
+      }
+
+      const prev = document.getElementById(`day-report-preview`);
+      if (prev) prev.textContent = reportLines.join(`\n`);
+    }
+
+    function selectDay(dayKey) {
+      if (!WORKOUT_PLAN[dayKey]) return;
+      appState.activeDay = dayKey;
+      renderAll();
+      persistState();
+    }
+
+    function setIntensityMode(mode) {
+      appState.intensityMode = mode;
+      const plan = WORKOUT_PLAN[appState.activeDay];
+      for (let i = 0; i < plan.exercises.length; i++) {
+        const ex = plan.exercises[i];
+        ensureExerciseLog(ex);
+        const log = appState.logs[ex.id];
+        const hasWorkingData = log.sets.some((s) => String(s.w).trim() !== `` || String(s.r).trim() !== ``);
+        if (!hasWorkingData) log.estWeight = mode === `reentry` ? ex.reentryEst : ex.defaultEst;
+      }
+      renderModeControls();
+      renderExercises();
+      renderSummaryAndReport();
+      persistState();
+    }
+
+    function setRoundingMode(mode) {
+      appState.roundingMode = mode;
+      renderModeControls();
+      renderExercises();
+      persistState();
+    }
+
+    function togglePrepItem(key, checked) {
+      if (!appState.prep[appState.activeDay]) appState.prep[appState.activeDay] = { cardio: false, mcgill: false };
+      appState.prep[appState.activeDay][key] = Boolean(checked);
+      renderPrepChecklist();
+      persistState();
+    }
+
+    function toggleSpinalDrawer() {
+      const drawer = document.getElementById(`spinal-drawer`);
+      const btn = document.getElementById(`btn-toggle-spinal`);
+      if (!drawer || !btn) return;
+      const open = drawer.hasAttribute(`hidden`);
+      if (open) { drawer.removeAttribute(`hidden`); btn.setAttribute(`aria-expanded`, `true`); btn.textContent = `Skryť techniku`; }
+      else { drawer.setAttribute(`hidden`, ``); btn.setAttribute(`aria-expanded`, `false`); btn.textContent = `Technika a zákazy`; }
+    }
+
+    function updateMachineSetting(exId, fieldKey, val) {
+      if (!appState.machineSettings[exId]) appState.machineSettings[exId] = {};
+      appState.machineSettings[exId][fieldKey] = val;
+      const savedEl = document.getElementById(`saved-${exId}`);
+      if (savedEl) {
+        savedEl.classList.add(`is-visible`);
+        if (saveNoticeTimers[exId]) clearTimeout(saveNoticeTimers[exId]);
+        saveNoticeTimers[exId] = setTimeout(() => savedEl.classList.remove(`is-visible`), 1400);
+      }
+      persistState();
+    }
+
+    function syncEstWeightUI(exId) {
+      const log = appState.logs[exId];
+      const est = log ? log.estWeight : ``;
+      const displayEst = est !== `` && est !== null && est !== undefined ? String(est).trim() : `0`;
+      const prefillBtn = document.getElementById(`prefill-btn-${exId}`);
+      if (prefillBtn) prefillBtn.textContent = `Predvyplniť váhu (${displayEst || `0`} kg)`;
+      for (let i = 0; i < 4; i++) {
+        const inp = document.getElementById(`sw-${exId}-${i}`);
+        if (inp) inp.placeholder = displayEst || `0`;
+      }
+    }
+
+    function updateEstWeight(exId, val) {
+      const ex = getExerciseMeta(exId);
+      if (!ex) return;
+      ensureExerciseLog(ex);
+      appState.logs[exId].estWeight = val;
+      refreshWarmupGrid(exId);
+      syncEstWeightUI(exId);
+      persistState();
+    }
+
+    function stepEstWeight(exId, delta) {
+      const ex = getExerciseMeta(exId);
+      if (!ex) return;
+      ensureExerciseLog(ex);
+      const cur = parseFloat(String(appState.logs[exId].estWeight).replace(`,`, `.`)) || 0;
+      const next = Math.max(0, Math.round((cur + delta) * 10) / 10);
+      appState.logs[exId].estWeight = next;
+      const input = document.getElementById(`est-${exId}`);
+      if (input) input.value = next;
+      refreshWarmupGrid(exId);
+      syncEstWeightUI(exId);
+      persistState();
+    }
+
+    function refreshWarmupGrid(exId) {
+      const ex = getExerciseMeta(exId);
+      const grid = document.getElementById(`wgrid-${exId}`);
+      if (!ex || !grid) return;
+      const log = appState.logs[exId];
+      const warmups = getWarmupSpec(ex);
+      let html = ``;
+      for (let w = 0; w < warmups.length; w++) {
+        const wu = warmups[w];
+        const calcW = calcWarmupWeight(log.estWeight, wu.pct);
+        const isDone = Boolean(log.warmupDone && log.warmupDone[wu.code]);
+        html += `
+          <button type="button" aria-pressed="${isDone ? `true` : `false`}"
+            onclick="toggleWarmupDone('${ex.id}', '${wu.code}', ${wu.rest}, '${escapeHtml(ex.name)}')"
+            class="flex flex-col gap-0.5 p-2.5 rounded border text-left transition-colors ${isDone ? `bg-primary-tint border-primary` : `bg-surface border-outline hover:bg-surface-well`}">
+            <span class="flex items-center justify-between font-label text-micro-label uppercase ${isDone ? `text-on-primary-tint` : `text-text-secondary`}">
+              <span>${wu.code} (${wu.pctLabel})</span>
+              <span>${isDone ? `✓` : wu.restLabel}</span>
+            </span>
+            <span class="font-title text-body-md font-bold text-text-primary tabular-nums">${calcW} kg × ${wu.reps}</span>
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function toggleWarmupDone(exId, wuCode, restSec, exName) {
+      const ex = getExerciseMeta(exId);
+      if (!ex) return;
+      ensureExerciseLog(ex);
+      if (!appState.logs[exId].warmupDone) appState.logs[exId].warmupDone = {};
+      const next = !appState.logs[exId].warmupDone[wuCode];
+      appState.logs[exId].warmupDone[wuCode] = next;
+      refreshWarmupGrid(exId);
+      if (next && restSec > 0) startRestTimer(restSec, `${wuCode} · ${exName}`);
+      persistState();
+    }
+
+    function updateSetVal(exId, setIdx, key, val) {
+      const ex = getExerciseMeta(exId);
+      if (!ex) return;
+      ensureExerciseLog(ex);
+      appState.logs[exId].sets[setIdx][key] = val;
+      updateExerciseLiveDisplays(exId);
+      persistState();
+    }
+
+    function prefillEstimatedWeight(exId) {
+      const ex = getExerciseMeta(exId);
+      if (!ex) return;
+      ensureExerciseLog(ex);
+      const estInput = document.getElementById(`est-${exId}`);
+      if (estInput && String(estInput.value).trim() !== ``) appState.logs[exId].estWeight = estInput.value;
+      const est = appState.logs[exId].estWeight;
+      if (est === `` || est === null || est === undefined) return;
+      const normalizedEst = String(est).trim().replace(`,`, `.`);
+      if (normalizedEst === ``) return;
+
+      let hasEmptyTarget = false;
+      for (let i = 0; i < ex.targetSets; i++) {
+        if (String(appState.logs[exId].sets[i].w).trim() === ``) { hasEmptyTarget = true; break; }
+      }
+      for (let i = 0; i < ex.targetSets; i++) {
+        if (!hasEmptyTarget || String(appState.logs[exId].sets[i].w).trim() === ``) {
+          appState.logs[exId].sets[i].w = normalizedEst;
+          const inp = document.getElementById(`sw-${exId}-${i}`);
+          if (inp) inp.value = normalizedEst;
+        }
+      }
+      syncEstWeightUI(exId);
+      updateExerciseLiveDisplays(exId);
+      persistState();
+    }
+
+    function updateExerciseRpe(exId, val) {
+      const ex = getExerciseMeta(exId);
+      if (!ex) return;
+      ensureExerciseLog(ex);
+      appState.logs[exId].rpe = val;
+      updateExerciseLiveDisplays(exId);
+      persistState();
+    }
+
+    function resetCurrentDay(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Potvrdiť?`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) { btn.dataset.armed = `false`; btn.textContent = `Resetovať deň`; }
+        }, 3500);
+        return;
+      }
+      if (btn) { btn.dataset.armed = `false`; btn.textContent = `Resetovať deň`; }
+      const plan = WORKOUT_PLAN[appState.activeDay];
+      appState.prep[appState.activeDay] = { cardio: false, mcgill: false };
+      for (let i = 0; i < plan.exercises.length; i++) {
+        const ex = plan.exercises[i];
+        appState.logs[ex.id] = {
+          estWeight: appState.intensityMode === `reentry` ? ex.reentryEst : ex.defaultEst,
+          warmupDone: {},
+          sets: [{ w: ``, r: `` }, { w: ``, r: `` }, { w: ``, r: `` }, { w: ``, r: `` }],
+          rpe: ``
+        };
+      }
+      closeMobileMenu();
+      renderAll();
+      persistState();
+    }
+
+    function exportDayCsv() {
+      const plan = WORKOUT_PLAN[appState.activeDay];
+      const rows = [[`Den`, `Poradie`, `Cvik`, `Nastavenie_Stroja`, `Odhad_Vaha_kg`, `S1_Vaha`, `S1_Op`, `S2_Vaha`, `S2_Op`, `S3_Vaha`, `S3_Op`, `S4_Vaha`, `S4_Op`, `Max_Vaha_kg`, `Objem_kg`, `RPE`].join(`,`)];
+      for (let i = 0; i < plan.exercises.length; i++) {
+        const ex = plan.exercises[i];
+        ensureExerciseLog(ex);
+        const log = appState.logs[ex.id];
+        const stats = computeExerciseStats(ex);
+        const settingsObj = appState.machineSettings[ex.id] || {};
+        const settingsStr = Object.keys(settingsObj).map((k) => `${k}:${settingsObj[k]}`).join(`; `);
+        rows.push([
+          plan.id, ex.num, `"${ex.name.replace(/"/g, `""`)}"`, `"${settingsStr.replace(/"/g, `""`)}"`,
+          log.estWeight, log.sets[0].w, log.sets[0].r, log.sets[1].w, log.sets[1].r,
+          log.sets[2].w, log.sets[2].r, log.sets[3].w, log.sets[3].r,
+          stats.maxW, stats.vol, log.rpe
+        ].join(`,`));
+      }
+      const csvContent = `\uFEFF` + rows.join(`\n`);
+      const fileName = `Treningovy_Tracker_FullBody_${plan.id}.csv`;
+      const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copySheetsTsv(btn) {
+      const plan = WORKOUT_PLAN[appState.activeDay];
+      const rows = [];
+      for (let i = 0; i < plan.exercises.length; i++) {
+        const ex = plan.exercises[i];
+        ensureExerciseLog(ex);
+        const log = appState.logs[ex.id];
+        const cols = [
+          log.sets[0].w, log.sets[0].r, log.sets[1].w, log.sets[1].r,
+          log.sets[2].w, log.sets[2].r, log.sets[3].w, log.sets[3].r
+        ].map((v) => (v === null || v === undefined ? `` : String(v).trim().replace(/\t|\n/g, ` `)));
+        rows.push(cols.join(`\t`));
+      }
+      const tsv = rows.join(`\n`);
+      const doneFeedback = () => {
+        if (!btn) return;
+        const orig = btn.dataset.origLabel || btn.innerHTML;
+        btn.dataset.origLabel = orig;
+        btn.textContent = `Skopírované ✓`;
+        setTimeout(() => { btn.innerHTML = orig; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tsv).then(doneFeedback).catch(() => window.prompt(`TSV pre Google Sheets:`, tsv));
+      } else {
+        window.prompt(`TSV pre Google Sheets:`, tsv);
+      }
+    }
+
+    function copyDaySummary() {
+      const preview = document.getElementById(`day-report-preview`);
+      const feedback = document.getElementById(`copy-feedback`);
+      if (preview && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(preview.textContent).then(() => {
+          if (feedback) { feedback.textContent = `Skopírované ✓`; setTimeout(() => { feedback.textContent = ``; }, 2200); }
+        }).catch(() => {});
+      }
+    }
+
+    function formatClock(totalSeconds) {
+      const s = Math.max(0, Math.ceil(totalSeconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${mins < 10 ? `0` : ``}${mins}:${secs < 10 ? `0` : ``}${secs}`;
+    }
+
+    function unlockAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function getEffectiveGain() {
+      const vol = typeof appState.timerVolume === `number` ? appState.timerVolume : 85;
+      if (!timerState.soundOn || vol <= 0) return 0;
+      return Math.min(0.95, (vol / 100) * 0.95);
+    }
+
+    function playTone(freq, startOffset, durationSec, peakGain) {
+      if (!audioCtx || peakGain <= 0) return;
+      const start = audioCtx.currentTime + startOffset;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = `triangle`;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(peakGain, start + 0.015);
+      gain.gain.setValueAtTime(peakGain, start + Math.max(0.03, durationSec - 0.06));
+      gain.gain.exponentialRampToValueAtTime(0.001, start + durationSec);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + durationSec + 0.01);
+    }
+
+    function playWarningBeep() {
+      const peak = getEffectiveGain();
+      if (peak > 0) { try { unlockAudio(); playTone(784, 0, 0.22, peak * 0.85); } catch (e) {} }
+      if (navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
+    }
+
+    function playTimerBeep() {
+      const peak = getEffectiveGain();
+      if (peak > 0) {
+        try {
+          unlockAudio();
+          [880, 880, 1046.5].forEach((f, idx) => playTone(f, idx * 0.24, 0.20, peak));
+        } catch (e) {}
+      }
+      if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200, 100, 300]); } catch (e) {} }
+    }
+
+    function renderVolumeControl() {
+      const slider = document.getElementById(`timer-volume-slider`);
+      const label = document.getElementById(`timer-volume-val`);
+      const vol = typeof appState.timerVolume === `number` ? appState.timerVolume : 85;
+      if (slider) slider.value = String(vol);
+      if (label) label.textContent = `${vol} %`;
+    }
+
+    function updateTimerVolume(rawVal, playPreview) {
+      unlockAudio();
+      const vol = Math.min(100, Math.max(0, parseInt(rawVal, 10) || 0));
+      appState.timerVolume = vol;
+      if (vol > 0 && !timerState.soundOn) {
+        appState.soundOn = true;
+        timerState.soundOn = true;
+        renderSoundBtn();
+      }
+      renderVolumeControl();
+      persistState();
+      if (playPreview && vol > 0) { try { playTone(880, 0, 0.14, getEffectiveGain()); } catch (e) {} }
+    }
+
+    async function requestWakeLock() {
+      if (!(`wakeLock` in navigator) || wakeLockSentinel) return;
+      try { wakeLockSentinel = await navigator.wakeLock.request(`screen`); wakeLockSentinel.addEventListener(`release`, () => { wakeLockSentinel = null; }); } catch (e) { wakeLockSentinel = null; }
+    }
+
+    function releaseWakeLock() {
+      if (!wakeLockSentinel) return;
+      try { wakeLockSentinel.release(); } catch (e) {}
+      wakeLockSentinel = null;
+    }
+
+    function syncWakeLock() {
+      if (appState.alwaysOnDisplay || timerState.running) requestWakeLock();
+      else releaseWakeLock();
+    }
+
+    function renderWakeLockBtn() {
+      const supported = `wakeLock` in navigator;
+      const on = Boolean(appState.alwaysOnDisplay);
+      const targets = [
+        { id: `btn-wake-lock`, base: `min-h-[36px] px-2.5 rounded border font-label text-body-sm` },
+        { id: `mobile-btn-wake-lock`, base: `min-h-[40px] rounded border font-label text-body-sm` }
+      ];
+      targets.forEach(({ id, base }) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (!supported) {
+          btn.disabled = true;
+          btn.textContent = `Displej: N/A`;
+          applyOptionBtnState(btn, false, `${base} opacity-60 cursor-not-allowed`);
+          return;
+        }
+        btn.disabled = false;
+        btn.textContent = on ? `Displej: Zap` : `Displej: Auto`;
+        applyOptionBtnState(btn, on, base);
+      });
+    }
+
+    function toggleAlwaysOnDisplay() {
+      if (!(`wakeLock` in navigator)) return;
+      appState.alwaysOnDisplay = !appState.alwaysOnDisplay;
+      syncWakeLock();
+      renderWakeLockBtn();
+      persistState();
+    }
+
+    document.addEventListener(`visibilitychange`, () => {
+      if (document.visibilityState === `visible`) { syncWakeLock(); if (timerState.running) tickTimer(); }
+    });
+
+    function renderTimerUI() {
+      const clockStr = formatClock(timerState.remainingSec);
+      const disp = document.getElementById(`timer-display`);
+      const fDisp = document.getElementById(`floating-timer-time`);
+      if (disp) disp.textContent = clockStr;
+      if (fDisp) fDisp.textContent = clockStr;
+
+      const ctxEl = document.getElementById(`timer-context`);
+      const fCtxEl = document.getElementById(`floating-timer-context`);
+      const isWarning = timerState.running && timerState.remainingSec > 0 && timerState.remainingSec <= 10;
+      const stateName = timerState.done
+        ? `done`
+        : (isWarning ? `warning` : (timerState.running ? `running` : (timerState.hasStarted ? `paused` : `idle`)));
+
+      let statusText = `Pripravený · ${timerState.contextLabel}`;
+      if (timerState.done) statusText = `Koniec pauzy (${timerState.contextLabel})`;
+      else if (isWarning) statusText = `Posledných 10 s: ${timerState.contextLabel}`;
+      else if (timerState.running) statusText = `Prebieha: ${timerState.contextLabel}`;
+      else if (timerState.hasStarted) statusText = `Pozastavené: ${timerState.contextLabel}`;
+
+      if (ctxEl) ctxEl.textContent = statusText;
+      if (fCtxEl) fCtxEl.textContent = statusText;
+
+      const pct = timerState.done
+        ? 100
+        : (timerState.totalSec > 0 ? Math.min(100, Math.max(0, ((timerState.totalSec - timerState.remainingSec) / timerState.totalSec) * 100)) : 0);
+
+      const fill = document.getElementById(`timer-progress-fill`);
+      const fFill = document.getElementById(`floating-timer-progress-fill`);
+      if (fill) fill.style.width = `${pct}%`;
+      if (fFill) fFill.style.width = `${pct}%`;
+
+      const dPanel = document.getElementById(`timer-panel`);
+      if (dPanel) {
+        dPanel.setAttribute(`data-state`, stateName);
+        dPanel.className = isWarning
+          ? `bg-surface border border-destructive ring-2 ring-destructive/30 rounded-md p-gutter-xl flex flex-col gap-gutter-lg`
+          : `bg-surface border border-outline rounded-md p-gutter-xl flex flex-col gap-gutter-lg`;
+      }
+      if (disp) {
+        disp.className = isWarning
+          ? `font-kpi text-kpi-lg text-destructive tabular-nums`
+          : `font-kpi text-kpi-lg text-text-primary tabular-nums`;
+      }
+      if (fill) {
+        fill.className = isWarning
+          ? `h-full bg-destructive transition-all duration-150`
+          : `h-full bg-primary transition-all duration-150`;
+      }
+
+      const fBar = document.getElementById(`floating-timer`);
+      const fTrack = document.getElementById(`floating-timer-progress-track`);
+      const fLblTag = document.getElementById(`floating-timer-label`);
+      const fToggle = document.getElementById(`floating-timer-toggle`);
+
+      if (fBar) fBar.setAttribute(`data-state`, stateName);
+
+      if (isWarning) {
+        if (fBar) fBar.className = `lg:hidden fixed bottom-0 inset-x-0 z-30 bg-destructive text-on-destructive border-t border-destructive shadow-xl animate-pulse`;
+        if (fTrack) fTrack.className = `w-full h-1.5 bg-white/25`;
+        if (fFill) fFill.className = `h-full bg-white transition-all duration-150`;
+        if (fLblTag) fLblTag.className = `font-label text-micro-label uppercase text-white`;
+        if (fCtxEl) fCtxEl.className = `font-body text-[11.5px] text-white truncate`;
+        if (fDisp) fDisp.className = `font-kpi text-kpi-lg text-white tabular-nums`;
+        if (fToggle) fToggle.className = `inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 rounded bg-white text-destructive font-label text-label-lg font-bold`;
+      } else if (timerState.done) {
+        if (fBar) fBar.className = `lg:hidden fixed bottom-0 inset-x-0 z-30 bg-alert-spine text-on-alert-spine border-t border-alert-spine shadow-lg`;
+        if (fTrack) fTrack.className = `w-full h-1.5 bg-white/25`;
+        if (fFill) fFill.className = `h-full bg-white transition-all duration-150`;
+        if (fLblTag) fLblTag.className = `font-label text-micro-label uppercase text-white`;
+        if (fCtxEl) fCtxEl.className = `font-body text-[11.5px] text-white truncate`;
+        if (fDisp) fDisp.className = `font-kpi text-kpi-lg text-white tabular-nums`;
+        if (fToggle) fToggle.className = `inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 rounded bg-white text-alert-spine font-label text-label-lg font-bold`;
+      } else {
+        if (fBar) fBar.className = `lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-outline shadow-lg`;
+        if (fTrack) fTrack.className = `w-full h-1.5 bg-surface-well`;
+        if (fFill) fFill.className = `h-full bg-primary transition-all duration-150`;
+        if (fLblTag) fLblTag.className = `font-label text-micro-label uppercase text-text-secondary`;
+        if (fCtxEl) fCtxEl.className = `font-body text-[11.5px] text-text-secondary truncate`;
+        if (fDisp) fDisp.className = `font-kpi text-kpi-lg text-text-primary tabular-nums`;
+        if (fToggle) fToggle.className = `inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg`;
+      }
+
+      const lblText = timerState.running ? `Pauza` : (timerState.done ? `Znova` : `Štart`);
+      const iconName = timerState.running ? `pause` : `play_arrow`;
+      const dLbl = document.getElementById(`dTimerLabel`);
+      const dIco = document.getElementById(`dTimerIcon`);
+      const fLbl = document.getElementById(`timerBtnLabel`);
+      const fIco = document.getElementById(`timerIcon`);
+      if (dLbl) dLbl.textContent = lblText;
+      if (dIco) dIco.textContent = iconName;
+      if (fLbl) fLbl.textContent = lblText;
+      if (fIco) fIco.textContent = iconName;
+    }
+
+    function finishTimer() {
+      timerState.remainingSec = 0;
+      timerState.endTime = null;
+      timerState.running = false;
+      timerState.done = true;
+      if (timerState.intervalId) { clearInterval(timerState.intervalId); timerState.intervalId = null; }
+      syncWakeLock();
+      playTimerBeep();
+      renderTimerUI();
+    }
+
+    function tickTimer() {
+      if (!timerState.running || !timerState.endTime) return;
+      const msLeft = timerState.endTime - Date.now();
+      const secLeft = Math.max(0, Math.ceil(msLeft / 1000));
+      timerState.remainingSec = secLeft;
+      if (secLeft <= 10 && secLeft > 0 && timerState.totalSec > 10 && !timerState.warned10) {
+        timerState.warned10 = true;
+        playWarningBeep();
+      }
+      if (msLeft <= 0) { finishTimer(); return; }
+      renderTimerUI();
+    }
+
+    function startRestTimer(seconds, label) {
+      unlockAudio();
+      if (timerState.intervalId) { clearInterval(timerState.intervalId); timerState.intervalId = null; }
+      const dur = Math.max(1, Math.round(seconds));
+      timerState.totalSec = dur;
+      timerState.remainingSec = dur;
+      timerState.endTime = Date.now() + dur * 1000;
+      timerState.warned10 = dur <= 10;
+      timerState.hasStarted = true;
+      timerState.running = true;
+      timerState.done = false;
+      timerState.contextLabel = label || `Prestávka`;
+      syncWakeLock();
+      renderTimerUI();
+      timerState.intervalId = setInterval(tickTimer, 250);
+    }
+
+    function toggleTimerPause() {
+      unlockAudio();
+      if (timerState.done) { startRestTimer(timerState.totalSec, timerState.contextLabel); return; }
+      if (timerState.running) {
+        tickTimer();
+        timerState.running = false;
+        timerState.endTime = null;
+        if (timerState.intervalId) { clearInterval(timerState.intervalId); timerState.intervalId = null; }
+        syncWakeLock();
+      } else {
+        if (timerState.remainingSec <= 0) timerState.remainingSec = timerState.totalSec;
+        timerState.hasStarted = true;
+        timerState.running = true;
+        timerState.endTime = Date.now() + timerState.remainingSec * 1000;
+        if (timerState.remainingSec > 10) timerState.warned10 = false;
+        syncWakeLock();
+        if (timerState.intervalId) clearInterval(timerState.intervalId);
+        timerState.intervalId = setInterval(tickTimer, 250);
+      }
+      renderTimerUI();
+    }
+
+    function addTimerSeconds(extra) {
+      unlockAudio();
+      if (timerState.running && timerState.endTime) {
+        const nextMs = (timerState.endTime - Date.now()) + extra * 1000;
+        if (nextMs <= 0) { finishTimer(); return; }
+        timerState.endTime = Date.now() + nextMs;
+        timerState.remainingSec = Math.ceil(nextMs / 1000);
+        timerState.totalSec = Math.max(timerState.remainingSec, timerState.totalSec + extra);
+        if (timerState.remainingSec > 10) timerState.warned10 = false;
+      } else {
+        const nextRem = Math.max(0, timerState.remainingSec + extra);
+        timerState.remainingSec = nextRem;
+        timerState.totalSec = Math.max(nextRem, timerState.totalSec + extra);
+        if (nextRem > 0) timerState.done = false;
+        if (nextRem > 10) timerState.warned10 = false;
+      }
+      renderTimerUI();
+    }
+
+    function resetTimer() {
+      if (timerState.intervalId) { clearInterval(timerState.intervalId); timerState.intervalId = null; }
+      timerState.hasStarted = false;
+      timerState.running = false;
+      timerState.done = false;
+      timerState.endTime = null;
+      timerState.warned10 = false;
+      timerState.totalSec = 90;
+      timerState.remainingSec = 90;
+      timerState.contextLabel = `Vyberte pauzu alebo spustite zo série`;
+      syncWakeLock();
+      renderTimerUI();
+    }
+
+    function renderSoundBtn() {
+      const on = Boolean(appState.soundOn);
+      timerState.soundOn = on;
+      const targets = [
+        { id: `btn-timer-sound`, base: `min-h-[36px] px-2.5 rounded border font-label text-body-sm` },
+        { id: `mobile-btn-timer-sound`, base: `min-h-[40px] rounded border font-label text-body-sm` }
+      ];
+      targets.forEach(({ id, base }) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.textContent = on ? `Zvuk: Zap` : `Zvuk: Vyp`;
+        applyOptionBtnState(btn, on, base);
+      });
+    }
+
+    function toggleTimerSound() {
+      unlockAudio();
+      appState.soundOn = !appState.soundOn;
+      timerState.soundOn = Boolean(appState.soundOn);
+      renderSoundBtn();
+      persistState();
+    }
+
+    async function bootstrapApp() {
+      initDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed) mergeSavedState(parsed);
+        }
+      } catch (e) {}
+      renderAll();
+      renderTimerUI();
+      renderVolumeControl();
+      renderSoundBtn();
+      renderWakeLockBtn();
+      syncWakeLock();
+    }
+
+    document.addEventListener(`DOMContentLoaded`, bootstrapApp);
+  </script>
+</body>
+</html>
